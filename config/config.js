@@ -1,5 +1,6 @@
 // Dipakai oleh sequelize-cli (migrasi/seeder) dan src/infrastructure/db/sequelizeClient.js.
-require('dotenv').config({ quiet: true });
+// Berkas env bisa dipilih lewat ENV_FILE (mis. `.env.dev` untuk `npm run start-dev`); default `.env`.
+require('dotenv').config({ path: process.env.ENV_FILE || '.env', quiet: true });
 
 const base = {
   username: process.env.DATABASE_USER,

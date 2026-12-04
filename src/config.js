@@ -1,6 +1,7 @@
 // Satu-satunya tempat membaca process.env di dalam src/.
 // Env divalidasi saat modul dimuat, sehingga konfigurasi yang salah gagal cepat saat start.
-require('dotenv').config({ quiet: true });
+// Berkas env bisa dipilih lewat ENV_FILE (mis. `.env.dev` untuk `npm run start-dev`); default `.env`.
+require('dotenv').config({ path: process.env.ENV_FILE || '.env', quiet: true });
 const Joi = require('joi');
 
 const schema = Joi.object({
