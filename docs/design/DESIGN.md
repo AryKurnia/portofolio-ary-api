@@ -49,7 +49,7 @@ Tujuan:
 | `Original (archive)` | Arsip desain asli (sebelumnya `Page 1`): `iPhone 14 & 15 Pro - 1`, `Desktop - 1`, `Login Page`, `Dashboard`, `Frame 7` (menu), `Frame 1` (swatch), komponen utama `Card/Project`. Tidak diubah, kecuali kartu project yang ikut perubahan komponen `Card/Project`. |
 
 ### Section di halaman `Redesign`
-Setiap baris berurutan **Desktop → Tablet → Mobile**, jarak 200 px.
+Tata letak kanvas: **kolom kiri** berisi section `00` (Brand → Components — Portfolio → Components — Admin, rata kiri); **kolom utama** berisi section 01 → 07 dari atas ke bawah. Jarak antarsection 200 px, margin dalam section 40 px. Di dalam section, frame berurutan **Desktop → Tablet → Mobile** dengan jarak 200 px; section 05 disusun per baris tema (panel · panel timeline/organisasi/sertifikat · dialog & toast · viewer sertifikat · picker bulan–tahun · contoh repository) dengan jarak 100 px antarframe.
 
 | Section | Frame |
 |---|---|
@@ -60,8 +60,10 @@ Setiap baris berurutan **Desktop → Tablet → Mobile**, jarak 200 px.
 | `02 · Projects Archive` | `Projects - Desktop` · `Projects - Tablet` · `Projects - Mobile` · `Example/Projects - Paginated (Mobile)` |
 | `03 · Admin Login` | `Login - Desktop` (1366×768) · `Login - Tablet` (768×1024) · `Login - Mobile` (375×812) · `Example/Login - Invalid Credentials (Desktop)` · `Example/Login - Too Many Attempts (Mobile)` · `Example/Login - Session Expired (Mobile)` |
 | `04 · Admin — Content Manager` | `Admin - Desktop` · `Admin - Tablet` · `Admin - Mobile` |
-| `05 · Admin Overlays` | `Panel/{Project, Skill, Experience, Social} - Desktop` & `- Mobile` · `Panel/Skill Category - Desktop` · `Panel/Organization - Desktop` · `Panel/Certificate - Desktop` · `Example/Panel Certificate - Errors (Desktop, full height)` · `Overlay/Certificate Viewer - Desktop` & `- Mobile` · `Example/Month Picker - Step 1 Year (Desktop)` · `- Step 2 Month (Desktop)` · `- End after Start (Desktop)` · `- Mobile (Sheet)` · `Example/Panel Timeline - Edit (Desktop)` · `Example/Panel Timeline - Education (Desktop)` · `Overlay/Delete Confirm` · `Overlay/Delete Confirm - Organization` · `Overlay/Toast - Saved` · `Overlay/Toast - Deleted` · `Overlay/Toast - Category Not Empty` · `Example/Empty Project List` |
+| `05 · Admin Overlays` | `Panel/{Project, Skill, Experience, Social} - Desktop` & `- Mobile` · `Panel/Skill Category - Desktop` · `Panel/Organization - Desktop` · `Panel/Certificate - Desktop` · `Example/Panel Certificate - Errors (Desktop, full height)` · `Overlay/Certificate Viewer - Desktop` & `- Mobile` · `Overlay/Project Viewer - Desktop` & `- Mobile` · `Example/Project Viewer - Minimal data (Desktop)` · `Example/Panel Project - Gallery & details (Desktop, full height)` · `Example/Panel Skill - No logo (Desktop)` · `Example/Month Picker - Step 1 Year (Desktop)` · `- Step 2 Month (Desktop)` · `- End after Start (Desktop)` · `- Mobile (Sheet)` · `Example/Panel Timeline - Edit (Desktop)` · `Example/Panel Timeline - Education (Desktop)` · `Overlay/Delete Confirm` · `Overlay/Delete Confirm - Organization` · `Overlay/Toast - Saved` · `Overlay/Toast - Deleted` · `Overlay/Toast - Category Not Empty` · `Example/Empty Project List` |
 | `06 · States (Loading · Saving · Error)` | `Example/Loading - Portfolio Mobile` · `Example/Loading - Portfolio Desktop` · `Example/Loading - Admin List` · `Example/Saving - Admin Panel` · `Example/Error - Portfolio Projects` · `Example/Admin - Checking Session (Desktop)` · `Overlay/Toast - Error` |
+| `07 · Mockups` | Komponen `Mockup/Laptop`, `Mockup/Phone`, `Mockup/Terminal`, `Mockup/Code Editor` · `Mockup/Portfolio Web (1376×800)` (laptop + ponsel berisi desain portofolio ini) · `Mockup/Portfolio API (1376×800)` (code editor `routes.js` + terminal memanggil API) |
+| `08 · 404 Page` | `404 - Desktop` · `404 - Tablet` · `404 - Mobile` |
 
 Nama frame tiap section portofolio = anchor-nya: `home`, `about-me`, `skills`, `project`, `experience`, `certificates`, `contact-me`.
 
@@ -70,8 +72,8 @@ Nama frame tiap section portofolio = anchor-nya: `home`, `about-me`, `skills`, `
 ## 4. Halaman Portofolio
 
 ### Navigasi
-`#home #about-me #skills #project #experience #certificates #contact-me` — urutan sama dengan section. Bila tidak ada sertifikat terbit, section dan tautannya disembunyikan.
-- **Desktop:** navbar (logo · tautan `Nav Link` · pemisah · `Theme Toggle`), #home aktif.
+`#about-me #skills #project #experience #certificates #contact-me` — urutan sama dengan section; **logo "Ary Kurnia" = kembali ke atas (#home)**, tidak ada tautan #home terpisah. Bila tidak ada sertifikat terbit, section dan tautannya disembunyikan.
+- **Desktop:** navbar (**`Brand/Lockup`** = ikon "^|<" 32 px + "Ary Kurnia" · tautan `Nav Link` · pemisah · `Theme Toggle`). **Sticky**: tetap di atas saat scroll; setelah ±8 px scroll latar menjadi `bg/primary` 80% + `backdrop-filter: blur(12px)` + garis bawah (`Example/Navbar - Sticky on scroll`). Tautan aktif mengikuti section yang terlihat; di hero tidak ada yang aktif.
 - **Tablet & Mobile:** `Theme Toggle` + ikon hamburger → overlay `Menu - Mobile` (tablet: kanan atas, mobile: kiri atas).
 
 ### Section
@@ -79,11 +81,12 @@ Nama frame tiap section portofolio = anchor-nya: `home`, `about-me`, `skills`, `
 |---|---|---|---|
 | 1 | **home** (hero) | `bg/primary` | Sapaan "Hi, I'm Ary Kurnia", tagline "a Web and Back-End developer", `Button` "Scroll down", `Social Links` (ikon). Desktop: 2 kolom dengan foto & dekorasi; tablet: ditumpuk; mobile: tanpa foto. |
 | 2 | **#about-me** | `bg/secondary` | Paragraf profil. |
-| 3 | **#skills** | `bg/primary` | Grid `Skill Tile` per kategori: **Frontend** (HTML5, CSS3, JavaScript) · **Backend** (Node.js, hapi). |
+| 3 | **#skills** | `bg/primary` | **Satu daftar `Skill Chip` campuran** (tanpa judul kategori), urutan manual: HTML5 · Node.js · Komunikasi · hapi · Bahasa Inggris · CSS3 · Load Balancing · JavaScript. Logo opsional — skill non-teknis cukup teks. |
 | 4 | **#project** | `bg/secondary` | Paragraf intro + `Card/Project`. Mobile: carousel + `Pagination Dots` + "See all"; tablet 2 kolom, desktop 3 kolom + "See all projects" → **Projects Archive**. Project open source: chip "Open source", baris info repo, dan tombol **Source** (lihat §8). |
 | 5 | **#experience** | `bg/primary` | Timeline 2 grup: **Education** dan **Work & Organization** (model LinkedIn, lihat §8). Mobile 1 kolom, tablet/desktop 2 kolom. |
 | 6 | **#certificates** | `bg/secondary` | Daftar `Certificate Item`: nama, "Issuer · Mon YYYY", detail (kedaluwarsa, credential ID, tipe file), tombol **View** (file) dan **Verify** (credential URL). Desktop & tablet 2 kolom, mobile 1 kolom. Gambar sertifikat tidak ditampilkan di halaman. |
-| 7 | **#contact-me** | `bg/primary` | Email + `Social Links` (chip berlabel). |
+| 7 | **#contact-me** | `bg/primary` | Judul ajakan "Let's work together." + satu kalimat; kartu email (alamat + **Email me** `mailto:` Filled + **Copy email** Outline → toast "Email copied"); "Or find me on" + `Social Links` (GitHub & LinkedIn di depan). Mobile: tombol selebar kartu. |
+| — | **Footer** (`Site Footer`) | `bg/primary` + garis atas | "© {tahun} Ary Kurnia" · "Built with Next.js + hapi · Source on GitHub ↗" · **Back to top**. Wide (desktop) / Stacked (tablet & mobile). Ada di portofolio, Projects Archive, dan 404 (404 tanpa Back to top). |
 
 ### Layout
 | | Mobile (375) | Tablet (768) | Desktop (1366) |
@@ -91,7 +94,7 @@ Nama frame tiap section portofolio = anchor-nya: `home`, `about-me`, `skills`, `
 | Padding section | 64 / 24 | 80 / 40 | 96 / 120 |
 | Judul → konten | 24 | 40 | 40 |
 | Judul section | `Modern/Heading` 24 | `Modern/Display` 32 | `Modern/Display` 32 |
-| Lebar `Skill Tile` | 101 | 124 | 174 |
+| Skill | chip wrap, gap 12 | chip wrap, gap 12 | chip wrap, gap 12 |
 | Project | carousel 240 + peek | grid 2 kolom (332) | grid 3 kolom (359) |
 | Timeline | 1 kolom | 2 kolom | 2 kolom |
 | Certificates | 1 kolom | 2 kolom (324, gap 40) | 2 kolom (531, gap 64) |
@@ -184,6 +187,7 @@ Style lama (`Heading/*`, `Body/*`, `Label/Button`) tetap ada untuk frame di hala
 - Jangan mengecilkan master 512 untuk 16 px — pakai versi piksel. Jangan mengganti warna atau menambah efek.
 - Berkas ada di `frontend-handoff/design/assets/brand/` bersama `site.webmanifest`; tag HTML ada di README handoff.
 - Contoh pemakaian (tab terang/gelap, home screen): section `00 · Brand (Site icon)`.
+- **Di halaman:** `Brand/Lockup` (ikon 32 px versi piksel + "Ary Kurnia", properti `Show Name`) di semua header publik — navbar desktop/tablet, Projects Archive, 404; header mobile portofolio memakai ikon saja di samping hamburger. `Site Footer` memakai ikon 16 px di depan "© {tahun} Ary Kurnia". Logo **tidak** ditaruh besar di hero agar hero tetap fokus ke nama & foto.
 
 ---
 
@@ -196,7 +200,8 @@ Style lama (`Heading/*`, `Body/*`, `Label/Button`) tetap ada untuk frame di hala
 | `Theme Toggle` | Mode (Dark/Light) · State (Default/Hover/Focus) | Pill 64×32, ikon matahari/bulan; klik → ganti variant + mode `Color` |
 | `Nav Link` | Size (Desktop/Mobile) · State (Default/Hover/Active) · Label | Navbar, menu mobile, sidebar & tab admin |
 | `Social Links` | Style (Icon/Labeled) | Icon di hero (area 44), Labeled (chip) di contact-me |
-| `Skill Tile` | State (Default/Loading) · Name · slot Logo | Logo asli dipindah ke slot |
+| `Skill Chip` | State (Default/Loading) · Name · Show Logo | Chip tinggi 40, radius 8, `bg/secondary` + garis `border/subtle`; logo 20×20 *contain* warna asli (logo bertulisan lebar boleh kotak hingga 44×24); tanpa logo = teks saja, tanpa monogram |
+| `Skill Tile` *(legacy)* | State (Default/Loading) · Name · slot Logo | Digantikan `Skill Chip`; hanya dipakai halaman arsip |
 | `Card/Project` | State (Default/Loading) · Title · Show Title · Description · Show Button · Show Open Source · Repo Info · Show Repo Info · Show Source | Gambar → chip "Open source" → judul + deskripsi (maks 2 baris) → info repo (Caption) → tombol "Visit" (Filled Small) & "Source" (Outline Small, ikon panah). Properti open source default off |
 | `Pagination Dots` | Active (1/2/3) | Indikator carousel mobile |
 | `Timeline Item` | Last · State (Default/Loading) · Current · Date · Description · Show Place/Place · Show Summary/Summary | Instansi dengan 1 posisi; Current = titik bercincin + chip. Summary = `positions.description` (Body Small, `text/secondary`), tersembunyi bila kosong — saat ditampilkan, ubah tinggi instance ke hug |
@@ -238,7 +243,7 @@ Style lama (`Heading/*`, `Body/*`, `Label/Button`) tetap ada untuk frame di hala
 - **Section (kartu radius 12):**
   - **#home:** Greeting, Tagline, Photo (upload `profile_photo`) → Save changes
   - **#about-me:** About (textarea) → Save changes
-  - **#skills:** list Name · Category + sub-list **Categories** (nama · "3 skills", grip, Edit/Delete)
+  - **#skills:** satu list campuran (Name · "Label · no logo"), grip untuk urutan tampil di portofolio + sub-list **Labels (internal)** (nama · "3 skills", grip, Edit/Delete) — label hanya untuk mengelompokkan di admin, **tidak tampil** di portofolio
   - **#project:** Section intro + list (thumbnail, judul, deskripsi, chip Draft) → Save changes
   - **#experience:** list dikelompokkan **EDUCATION** / **WORK & ORGANIZATION**; instansi dengan banyak posisi menampilkan sub-list posisi menjorok
   - **#certificates:** list Name · "Issuer · Mon YYYY · PDF/Image/Verify link only" + chip Draft; urutan disimpan langsung (seperti skills)
@@ -246,8 +251,8 @@ Style lama (`Heading/*`, `Body/*`, `Label/Button`) tetap ada untuk frame di hala
 - **Panel form** (desktop/tablet: panel kanan 400 px; mobile: layar penuh 375; footer Cancel / Save):
   - **Project:** Title, Description, Image (PNG/JPG/WebP · maks 2 MB · min 1200 px), Link, ☐ Show visit button (Disabled selama Link kosong), ☐ Published
     - **Repository URL (optional)** setelah Link: URL repo GitHub publik. Setelah disimpan, di bawahnya tampil status sinkronisasi "TypeScript · ★ 12 · MIT · synced 2 h ago". Repo tidak ada/privat → State=Error "Repository not found or private.". Daftar project admin: Meta diawali "Open source ·".
-  - **Skill:** Name, Category, Logo (PNG/JPG/WebP/SVG · maks 2 MB), ☐ Published
-  - **Skill Category:** Name
+  - **Skill:** Name, Label (internal, optional), Logo (optional · PNG/JPG/WebP/SVG · maks 2 MB), ☐ Published — skill boleh terbit tanpa logo
+  - **Label (internal):** Name
   - **Timeline item:** Group (Education / Work & Organization), Organization, Title, Type, Event name (khusus Committee), Start & End (bulan + tahun), ☐ I currently work or study here, Description (opsional). **Mode Edit:** Group & Organization Disabled. **Grup Education:** Type (otomatis `education`) & Event name disembunyikan, label Title → "Degree & major". Opsi Type: Full-time · Part-time · Freelance · Contract · Internship · Self-employed · Member · Board · Committee · Volunteer.
   - **Organization:** Name; Group read-only. Location tidak diedit (tidak tampil di portofolio).
   - **Social link:** Platform, URL, Label (opsional, default nama platform), ☐ Published
@@ -268,7 +273,12 @@ Style lama (`Heading/*`, `Body/*`, `Label/Button`) tetap ada untuk frame di hala
   - **State=Filled Stacked** (panel 400 px dan mobile): pratinjau selebar field, tinggi 160 (logo 120), info di bawahnya, lalu dua tombol dengan lebar sama.
   - Saat mengunggah: spinner di atas pratinjau dan "Uploading…"; tombol nonaktif. File PDF (sertifikat) tidak punya pratinjau, sehingga cukup nama file dan meta.
   - Panel Project memakai body yang di-scroll karena field gambar terisi lebih tinggi.
-- **Feedback:** Delete → `Dialog/Confirm` → toast "Item deleted"; hapus instansi → dialog "This also deletes its N positions."; Save → toast "Changes saved" (hilang otomatis 2 detik); 400 → pesan per field (`Form Field` State=Error); 409 kategori berisi skill → toast "Remove its skills before deleting this category."; sertifikat: "Expiry must be after the issue date.", "Issue date cannot be in the future.", "Add a file or a credential URL to publish.", "Invalid file."; validasi umum semua resource: "This field is required." / "Enter a valid URL."; daftar kosong → `Empty State`.
+- **Feedback:** Delete → `Dialog/Confirm` → toast "Item deleted"; hapus instansi → dialog "This also deletes its N positions."; Save → toast "Changes saved" (hilang otomatis 2 detik); 400 → pesan per field (`Form Field` State=Error); 409 label berisi skill → toast "Remove its skills before deleting this label."; sertifikat: "Expiry must be after the issue date.", "Issue date cannot be in the future.", "Add a file or a credential URL to publish.", "Invalid file."; validasi umum semua resource: "This field is required." / "Enter a valid URL."; daftar kosong → `Empty State`.
+- **Project di portofolio — `Overlay/Project Viewer`:** klik **gambar atau judul** kartu membuka viewer (tombol Visit/Source di kartu tetap langsung ke link). URL `?project={id}` (bisa dibagikan; Back menutup). `role=dialog`, tutup ×/Esc/scrim, fokus kembali ke kartu.
+  - **Desktop/tablet:** modal 1120 px di tengah. Header: ‹ › project sebelumnya/berikutnya (urutan `sort_order`), "Project N of M", ×. Kiri: galeri — gambar utama *contain* rasio 1,72 + thumbnail (terpilih = garis 2 px `border/default`), ←/→ ganti gambar. Kanan: chip Open source, judul, "Role · Solo/Team", deskripsi lengkap (scroll di dalam), Stack (`Skill Chip`), info repo, Visit (Filled) + Source (Outline).
+  - **Mobile:** layar penuh; gambar digeser ("1 / 5 · swipe"), konten di-scroll, Visit/Source menempel di bawah.
+  - **Sembunyikan bila kosong:** 1 gambar → tanpa thumbnail; tanpa role/team → tanpa baris meta; tanpa stack → tanpa blok Stack; tanpa repo → tanpa chip/info repo/Source; tanpa link → tanpa Visit. Lihat `Example/Project Viewer - Minimal data`.
+  - **Admin (panel Project):** Gallery (beberapa gambar, urut dengan drag, pertama = thumbnail kartu "Cover"), Role, Team (Solo/Team), Tech stack (pilih dari skill). Tanpa periode/tanggal.
 - **Sertifikat di portofolio:** **View membuka `Overlay/Certificate Viewer` untuk gambar maupun PDF** (nama, "Issuer · Mon YYYY", "Open original", tutup dengan ×/Esc/klik scrim; scrim = primitive `black` 85%).
   - Gambar: `<img>` `object-fit: contain`.
   - PDF (`Overlay/Certificate Viewer - PDF (Desktop)`): area konten berisi penampil PDF bawaan browser — `<iframe src="{url}#navpanes=0&view=FitH" title={nama}>` (panel thumbnail disembunyikan, halaman selebar area; toolbar zoom/unduh bawaan tetap) — yang bisa di-scroll per halaman; Skeleton selama memuat. API menyajikan PDF dengan `Content-Disposition: inline`.
@@ -281,7 +291,7 @@ Style lama (`Heading/*`, `Body/*`, `Label/Button`) tetap ada untuk frame di hala
 
 ## 8. Aturan Konten yang Bisa Bertambah
 
-- **Skill:** tambah instance `Skill Tile` di grid kategori; kategori baru (mis. "Tools") = duplikat `Group/*`. Grid wrap otomatis.
+- **Skill:** satu daftar `Skill Chip` (wrap otomatis), urutan manual dari admin; campur skill teknis dan non-teknis (mis. Komunikasi, Bahasa Inggris, Load Balancing). Logo opsional. Label (Frontend/Backend/Soft skills) hanya internal di admin.
 - **Project:** tambah instance `Card/Project`. Halaman portofolio menampilkan maks 6 kartu (desktop/tablet), sisanya di **Projects Archive**. Mobile: carousel + `Pagination Dots` (jumlah titik = jumlah kartu).
 - **Timeline (model LinkedIn: instansi → posisi), 2 grup:**
   - **Education:** jenjang & jurusan sebagai posisi, mis. "(S1)", "(S2)".
@@ -333,6 +343,23 @@ Style lama (`Heading/*`, `Body/*`, `Label/Button`) tetap ada untuk frame di hala
 
 ---
 
+## 9b-2. Halaman 404
+- Gaya terminal: chip "ERROR 404", `Mockup/Terminal` berisi `$ cd {path}` → `cd: no such file or directory: {path}` (path di-escape, dipotong bila panjang) dan kursor (statis bila `prefers-reduced-motion`), judul "This page doesn't exist.", deskripsi, tombol **Back to portfolio** (Filled) & **See all projects** (Outline), footer tanpa Back to top.
+- HTTP 404, `<title>Page not found — Ary Kurnia</title>`, `noindex`. Juga dipakai untuk `?project={id}` yang tidak ada.
+
+---
+
+## 9c. Mockup thumbnail project
+- **Ukuran 1376×800** (rasio gambar `Card/Project` ≈ 1,72), ekspor @2x (2752×1600, di bawah 2 MB) lalu unggah sebagai Image project di admin.
+- **Gaya poster** (seperti gambar project lain): kiri = ikon situs + chip kategori (mis. "WEB APP · FULL STACK"), judul besar Courier Prime Bold 64 px huruf kapital, deskripsi 2–3 baris (`gray/400`), badge tech stack (hanya teknologi yang benar-benar dipakai); kanan = perangkat bertumpuk; dekorasi hero (kotak outline, zigzag) 50%.
+- **Project dengan tampilan:** `Mockup/Laptop` (layar 16:9) + `Mockup/Phone` (375×812), ditambah jendela kedua (mis. admin) di belakang; tangkapan layar asli diisi sebagai image fill pada layer `Screen`.
+- Cek keterbacaan di ukuran kartu (±360 px): judul harus tetap terbaca.
+- **Project backend (API, CLI, library):** `Mockup/Code Editor` (cuplikan kode asli, baris tidak dilipat, nomor baris sejajar) + `Mockup/Terminal` (perintah dan output nyata).
+- Latar `gray/900`, bingkai hitam/abu (primitive) — tidak mengikuti mode Light/Dark. Tanpa teks judul (judul sudah ada di kartu).
+- Sumber layar portofolio: `mockups/_src/screen-desktop.png`, `screen-mobile.png` & `screen-admin.png` (potongan render frame Desktop/Mobile); perbarui bila desain berubah.
+
+---
+
 ## 10. Konten Placeholder / Dummy
 
 | Item | Status |
@@ -374,6 +401,11 @@ Style lama (`Heading/*`, `Body/*`, `Label/Button`) tetap ada untuk frame di hala
 | 20 | **Project open source**: `Card/Project` + chip Open source, info repo, tombol Source (properti default off); kartu satu baris sama tinggi; dummy pada Nature Music App & Personal Portfolio di portofolio, archive, dan contoh state; filter All / Open source di Projects Archive; field Repository URL + status sinkronisasi di panel Project (desktop, mobile, Saving) dan contoh panel repo/repo error; Meta "Open source ·" di daftar admin. |
 | 21 | **Ikon situs "^\|<"** (A K leetspeak): master 512, versi 16/32 px digambar per piksel, varian maskable; ekspor favicon.svg/.ico, PNG 16–512, apple-touch-icon, site.webmanifest; contoh tab terang/gelap dan home screen. |
 | 22 | **Viewer sertifikat untuk PDF**: `Overlay/Certificate Viewer - PDF (Desktop)` — PDF dibuka di overlay dengan penampil PDF browser; fallback tab baru bila `navigator.pdfViewerEnabled` false (umumnya mobile). |
+| 23 | **Mockup**: section `07 · Mockups` — bingkai perangkat monokrom (Laptop, Phone) dan jendela Terminal/Code Editor sebagai komponen; mockup portofolio web dan API berukuran 1376×800 (rasio gambar kartu) untuk thumbnail project; ekspor @2x di `frontend-handoff/design/assets/mockups/`. |
+| 24 | **#skills tanpa kategori**: komponen `Skill Chip` (logo opsional, Default/Loading) menggantikan `Skill Tile` di Desktop/Tablet/Mobile & contoh Loading; kategori menjadi label internal admin ("Labels (internal)", panel Label, toast 409); panel Skill: Label & Logo opsional + contoh skill tanpa logo. |
+| 25 | **Project Viewer**: `Overlay/Project Viewer` desktop (modal dua kolom: galeri + info) & mobile (layar penuh), contoh data minimal, aturan sembunyikan-bila-kosong; panel Project dengan Gallery, Role, Team, Tech stack (desain saja; periode dihapus). |
+| 26 | **Review UX**: #contact-me aktif (judul ajakan, Email me / Copy email + toast, GitHub & LinkedIn di depan); navbar tanpa #home (logo = ke atas) + contoh sticky blur; komponen `Site Footer` (Wide/Stacked) di semua halaman publik; halaman **404** bergaya terminal (desktop/tablet/mobile); periode project dihapus. |
+| 27 | **Logo di halaman**: komponen `Brand/Lockup` (ikon + nama) menggantikan teks logo di semua header publik; ikon saja di header mobile; ikon 16 px di `Site Footer`. |
 
 ---
 
@@ -392,6 +424,11 @@ Style lama (`Heading/*`, `Body/*`, `Label/Button`) tetap ada untuk frame di hala
 - [ ] **Backend (open source) — DITAHAN** (token GitHub belum ada; tidak ada di `openapi.yaml` v1.1.0, frontend pakai mock/sembunyikan): field `repo_url` di project; objek `repo` { language, stars, license, archived, synced_at } dari sinkronisasi GitHub API (cache 6–12 jam, token server); filter `?type=open-source` di `/projects`; validasi URL repo publik (400 "Repository not found or private."). Belum ada di `openapi.yaml`.
 - [ ] Tandai project mana yang benar-benar open source (data dummy saat ini).
 
+- [ ] **Backend (skills, belum dikerjakan):** `category_id` opsional (label internal, tidak dipakai di publik); `logo_id` opsional saat terbit; `GET /portfolio` → `skills` menjadi daftar datar terurut `sort_order` (bukan dikelompokkan per kategori); reorder skill lintas label.
+- [ ] Logo Node.js & hapi gelap di latar gelap — siapkan versi terang/monokrom bila ingin lebih terbaca.
+
+- [ ] **Backend (project viewer, belum dikerjakan):** `images[]` terurut per project (gambar pertama = thumbnail kartu; upload `project_image`), `role` (string), `team` (`solo`/`team`), `skill_ids[]` (tech stack dari skill yang ada); `GET /projects/{id}` dan `/portfolio` menyertakannya.
+
 **Bisa dikerjakan langsung**
 - [ ] Tombol "Kirim Email" di #contact-me (opsional).
 - [ ] Frame contoh state "Currently" tercentang di panel Timeline item.
@@ -402,6 +439,6 @@ Style lama (`Heading/*`, `Body/*`, `Label/Button`) tetap ada untuk frame di hala
 - [ ] Panel Certificate desktop juga lebih tinggi dari 768 px (body di-scroll), sama seperti panel Timeline.
 
 **Keterbatasan alat**
-- Navbar sticky saat scroll belum didukung FigCraft.
+- Navbar sticky saat scroll tidak bisa disimulasikan di prototype FigCraft; perilakunya digambarkan di `Example/Navbar - Sticky on scroll`.
 - Prototype belum diuji langsung; tujuan interaksi diverifikasi lewat data layer.
 - Set ikon sosial berasal dari library impor (read-only), sehingga ikon X/Link dibuat sebagai komponen lokal terpisah.

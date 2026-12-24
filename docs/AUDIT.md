@@ -544,8 +544,9 @@ Contoh rate limit di Nginx (K11b) — sesuaikan nama upstream:
 
 ```nginx
 # di blok http {}
-limit_req_zone $binary_remote_addr zone=admin_login:10m rate=5r/15m;
-limit_req_zone $binary_remote_addr zone=admin_upload:10m rate=30r/h;
+# Nginx hanya menerima r/s atau r/m; 1r/m + burst mendekati "5 / 15 menit" dan "30 / jam".
+limit_req_zone $binary_remote_addr zone=admin_login:10m rate=1r/m;
+limit_req_zone $binary_remote_addr zone=admin_upload:10m rate=1r/m;
 
 # di blok server {}
 location = /api/v1/admin/auth/login {
@@ -556,7 +557,7 @@ location = /api/v1/admin/auth/login {
 location ~ ^/api/v1/(admin/uploads|skills/\d+/logo)$ {
     limit_req zone=admin_upload burst=10 nodelay;
     limit_req_status 429;
-    client_max_body_size 3m;
+    client_max_body_size 6m;
     proxy_pass http://portfolio_api;
 }
 ```

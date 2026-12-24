@@ -76,11 +76,19 @@ Disarankan membuat access key khusus aplikasi di console MinIO, alih-alih memaka
 
 ## 2. Konfigurasi (wajib sebelum run)
 
+Ada dua berkas env:
+
+| Berkas     | Dipakai oleh                                                                                      | Contoh             |
+| ---------- | ------------------------------------------------------------------------------------------------- | ------------------ |
+| `.env.dev` | `npm run start-dev`, `db:migrate:dev`, `db:seed:dev`, `test:migrate`, `test:integration` (laptop) | `.env.dev.example` |
+| `.env`     | `npm start`, `npm run db:migrate`, `media:cleanup`                                                | `.env.example`     |
+
 ```bash
-cp .env.example .env
+cp .env.dev.example .env.dev && chmod 600 .env.dev   # lalu isi bagian <...>
 ```
 
-Isi `.env`. Semua variabel divalidasi saat start (`src/config.js`); kalau ada yang hilang atau salah, server
+Berkas dipilih lewat variabel `ENV_FILE` (default `.env`), mis. `ENV_FILE=.env.dev node src/index.js`.
+Di Docker, env diberikan oleh compose (`.env.production`), bukan dari berkas ini. Semua variabel divalidasi saat start (`src/config.js`); kalau ada yang hilang atau salah, server
 langsung berhenti dengan pesan `Konfigurasi env tidak valid: ...`.
 
 | Variabel                                            | Wajib        | Default              | Keterangan                                                                                 |
@@ -113,9 +121,9 @@ langsung berhenti dengan pesan `Konfigurasi env tidak valid: ...`.
 ## 3. Migrasi & data awal
 
 ```bash
-npm run db:migrate          # buat/ubah tabel di DATABASE_NAME
-npx sequelize-cli db:seed:all   # akun admin (ADMIN_*) + konten awal portofolio
-npm run test:migrate        # tabel di DB tes (untuk tes integrasi)
+npm run db:migrate:dev      # buat/ubah tabel di DATABASE_NAME (.env.dev)
+npm run db:seed:dev         # akun admin (ADMIN_*) + konten awal portofolio (.env.dev)
+npm run test:migrate        # tabel di DB tes (untuk tes integrasi, .env.dev)
 ```
 
 Backup database utama sebelum menjalankan migrasi baru (contoh perintah ada di [`docs/DEPLOY.md`](docs/DEPLOY.md#3-backup-database-lalu-migrasi)).
@@ -123,8 +131,8 @@ Backup database utama sebelum menjalankan migrasi baru (contoh perintah ada di [
 ## 4. Menjalankan
 
 ```bash
-npm run start-dev   # pengembangan, auto-restart (nodemon)
-npm start           # tanpa auto-restart
+npm run start-dev   # pengembangan, auto-restart (nodemon), memakai .env.dev
+npm start           # tanpa auto-restart, memakai .env
 ```
 
 Cek: `curl http://localhost:3000/api/v1/health` harus membalas `{"data":{"status":"ok",...}}`.

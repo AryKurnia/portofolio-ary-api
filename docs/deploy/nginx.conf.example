@@ -7,19 +7,31 @@
 #   dari web/API, jadi isi PDF tidak bisa membaca cookie atau memanggil API atas nama admin.
 
 # ---------- blok http {} (file di conf.d/ sudah berada di dalam http {}) ----------
-limit_req_zone $binary_remote_addr zone=admin_login:10m rate=5r/15m;
-limit_req_zone $binary_remote_addr zone=admin_upload:10m rate=30r/h;
+# Nginx hanya menerima satuan r/s atau r/m (bukan r/15m atau r/h), jadi 1r/m adalah laju paling lambat.
+# Login: 5 percobaan beruntun (burst), lalu 1 per menit. Upload: 10 beruntun, lalu 1 per menit.
+limit_req_zone $binary_remote_addr zone=admin_login:10m rate=1r/m;
+limit_req_zone $binary_remote_addr zone=admin_upload:10m rate=1r/m;
 
 upstream portfolio_api {
     server 127.0.0.1:3000;
     keepalive 16;
+    # Node menutup koneksi idle setelah 5 detik. Nginx harus melepasnya lebih dulu;
+    # kalau tidak, sesekali muncul 502 karena memakai koneksi yang sudah ditutup Node.
+    keepalive_timeout 4s;
 }
 
-# HTTP → HTTPS
+# HTTP → HTTPS (kecuali tantangan Let's Encrypt bila certbot memakai webroot)
 server {
     listen 80;
     server_name api.example.com storage.example.com;
-    return 301 https://$host$request_uri;
+
+    location ^~ /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+    }
+
+    location / {
+        return 301 https://$host$request_uri;
+    }
 }
 
 # ---------- API ----------
