@@ -10,8 +10,12 @@ coverage
 
 .git
 .gitignore
+.github
 .claude
 .vscode
+release-please-config.json
+.release-please-manifest.json
+CHANGELOG.md
 
 test
 docs
