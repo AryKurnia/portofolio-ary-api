@@ -1,73 +1,95 @@
-# Panduan Commit Message
+# Panduan Commit Message (Conventional Commits)
+
+Repo ini menggunakan standar **Conventional Commits** agar `release-please` dapat menentukan
+kenaikan versi (SemVer) dan menyusun `CHANGELOG.md` secara otomatis.
 
 Format dasar:
+
 ```
-<prefix>: <ringkasan singkat, huruf kecil, kata kerja perintah>
+<type>(<scope opsional>)<! opsional>: <ringkasan singkat>
 ```
 
-## Prefix yang dipakai
+Contoh:
 
-| Prefix | Kapan dipakai |
-|---|---|
-| `add` | Menambah file/fitur/kode baru yang belum ada sebelumnya |
-| `update` | Mengubah perilaku/isi kode yang sudah ada (bukan bug fix) |
-| `fix` | Memperbaiki bug/error |
-| `remove` | Menghapus file/kode/dependency |
-| `refactor` | Mengubah struktur/cara penulisan kode **tanpa** mengubah perilaku |
-| `test` | Menambah/mengubah unit test atau integration test |
-| `docs` | Mengubah dokumentasi (README, komentar, file panduan) |
-| `chore` | Pekerjaan pendukung yang tidak menyentuh logic (setup tooling, config, migration, seeder) |
-| `style` | Perubahan format/gaya kode saja (indentasi, penamaan) tanpa efek fungsional |
+```
+feat: tambah endpoint certificates
+fix(auth): cegah refresh token dipakai ulang
+feat!: ubah format respons GET /skills menjadi daftar datar
+```
+
+## Tipe commit & efek ke versi (`release-please`)
+
+| Tipe | Kapan dipakai | Efek versi |
+| --- | --- | --- |
+| `feat` | Menambah fitur atau kemampuan baru | **minor** (`1.0.0` → `1.1.0`) |
+| `fix` | Memperbaiki bug/error | **patch** (`1.0.0` → `1.0.1`) |
+| `feat!` / `fix!` atau footer `BREAKING CHANGE:` | Perubahan yang memutus kompatibilitas API/kontrak | **major** (`1.0.0` → `2.0.0`) |
+| `perf` | Peningkatan performa tanpa mengubah perilaku | — |
+| `refactor` | Mengubah struktur/cara penulisan kode tanpa mengubah perilaku | — |
+| `test` | Menambah/mengubah unit, route, contract, atau integration test | — |
+| `docs` | Mengubah dokumentasi (README, komentar, OpenAPI naratif, panduan) | — |
+| `build` | Perubahan proses build, Dockerfile, atau dependency | — |
+| `ci` | Perubahan workflow GitHub Actions atau konfigurasi CI/CD | — |
+| `chore` | Pekerjaan pendukung lain (tooling, config, migration, seeder) | — |
+| `style` | Perubahan format/gaya kode saja (indentasi, titik koma) tanpa efek fungsional | — |
+
+> Tipe selain `feat`/`fix` tidak memicu kenaikan versi otomatis kecuali disertai `!` atau footer
+> `BREAKING CHANGE:`.
 
 ## Aturan penulisan ringkasan
 
 - **Kata kerja perintah** (imperative), bukan lampau atau progresif:
-  - Benar: `add: skill entity`
-  - Salah: `add: added skill entity` / `add: adding skill entity`
-- **Huruf kecil** di awal ringkasan (kecuali nama proper seperti `Skill`, `MariaDB`, `Prisma`)
+  - Benar: `feat: tambah skill entity`
+  - Salah: `feat: added skill entity` / `feat: menambahkan skill entity`
+- **Huruf kecil** di awal ringkasan (kecuali nama proper seperti `Skill`, `MariaDB`, `MinIO`)
 - **Tidak diakhiri titik**
-- **Ringkas** — idealnya di bawah 72 karakter, cukup jelaskan **apa**, detail **kenapa/bagaimana** taruh di body (baris kosong, lalu paragraf) kalau perlu
-- **1 commit = 1 perubahan logis** — jangan gabung `add` fitur baru dengan `fix` bug tidak berhubungan dalam 1 commit
+- **Ringkas** — idealnya di bawah 72 karakter; cukup jelaskan **apa**, detail **kenapa/bagaimana**
+  taruh di body
+- **1 commit = 1 perubahan logis** — jangan gabung `feat` baru dengan `fix` yang tidak berhubungan
+- **Scope** bersifat opsional (mis. `auth`, `skills`, `media`, `timeline`, `certificates`, `docker`)
 
-## Contoh dari histori kerja project ini
+## Contoh untuk project ini
 
 ```
-add: User dan Skill entity
-add: SkillRepository interface
-add: ListSkills use-case beserta unit test
-add: CreateSkill use-case beserta unit test
-fix: CreateSkill tidak import Skill entity
-add: UploadSkillLogo use-case dan FileStorage interface
-add: MariaDBSkillRepository dengan Sequelize
-refactor: pindah dari Prisma ke Sequelize untuk akses MariaDB
-fix: path require prismaClient salah lokasi generate
-add: migration dan seeder tabel users
-add: JWT auth strategy dan LoginUser use-case
+feat: tambah entity User dan Skill
+feat(skills): tambah endpoint upload logo skill
+feat(auth): tambah strategi JWT dan refresh token cookie
+feat(certificates): tambah CRUD sertifikat dan upload PDF
+fix(media): perbaiki query isReferenced agar media terpakai tidak terhapus
+fix(skills): gunakan urutan hapus DB dulu lalu file
+refactor(db): pindah dari Prisma ke Sequelize untuk akses MariaDB
 refactor: pusatkan error handling lewat onPreResponse
-add: route HTTP untuk resource skills
-chore: tambah seederStorage supaya seeder tidak duplikat
-add: SocialMedia entity dan use-case (List, Get, Update)
-test: skenario proteksi field platform di UpdateSocialMedia
+test(social-links): tambah skenario proteksi field platform saat update
+docs: sinkronkan panduan deployment Docker dan Nginx
+build(docker): tambah Dockerfile dan docker-compose untuk deploy API
+ci: tambah workflow CI, release-please, dan publish image ke GHCR
+chore(db): tambah seederStorage agar seeder tidak duplikat
+style: rapikan format kode sesuai Prettier
 ```
 
-## Body commit (opsional, untuk perubahan yang perlu konteks)
+## Body & footer (opsional)
 
-Dipakai kalau ringkasan 1 baris tidak cukup menjelaskan **kenapa**
-perubahan ini dilakukan — terutama untuk keputusan arsitektur atau
-perbaikan bug yang tidak jelas dari judulnya saja:
+Gunakan **body** jika ringkasan satu baris belum cukup menjelaskan **kenapa** perubahan dilakukan:
 
 ```
-refactor: pindah dari Prisma ke Sequelize
+refactor(db): pindah dari Prisma ke Sequelize
 
-Prisma Migrate butuh shadow database untuk deteksi drift, tapi
-CREATE DATABASE gagal terus di server MariaDB (kemungkinan
-read_only atau restriksi lain). Sequelize migration tidak butuh
-shadow database, jadi migration bisa jalan langsung ke database asli.
+Prisma Migrate butuh shadow database untuk deteksi drift, tetapi
+CREATE DATABASE gagal di server MariaDB. Sequelize migration tidak
+membutuhkan shadow database sehingga bisa berjalan langsung ke DB asli.
+```
+
+Gunakan **footer `BREAKING CHANGE:`** (atau tanda `!` setelah tipe/scope) untuk perubahan yang
+memutus kompatibilitas klien:
+
+```
+feat(skills)!: ubah GET /skills menjadi daftar datar terurut sort_order
+
+BREAKING CHANGE: respons GET /api/v1/skills dan field skills pada
+GET /api/v1/portfolio tidak lagi dikelompokkan per kategori.
 ```
 
 ## Yang TIDAK perlu masuk commit message
 
-- Detail proses debugging (percobaan yang gagal, dst) — cukup
-  kesimpulan/hasil akhirnya
-- Nama file yang diubah (sudah otomatis tercatat oleh git, tidak
-  perlu diulang di pesan)
+- Detail proses debugging (percobaan yang gagal, dsb.) — cukup kesimpulan/hasil akhirnya
+- Daftar nama file yang diubah (sudah tercatat otomatis oleh git)
