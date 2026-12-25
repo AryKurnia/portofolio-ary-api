@@ -6,7 +6,8 @@ sertifikat, social link) dan panel admin untuk mengelolanya.
 - **Stack:** Node.js 26, Hapi 21, Sequelize 6 + MariaDB, MinIO (penyimpanan file), sharp (konversi gambar ke WebP).
 - **Base URL:** `/api/v1`, mis. `GET /api/v1/portfolio`. Endpoint admin ada di `/api/v1/admin/*` (JWT).
 - **Dokumentasi API:** [`docs/openapi.yaml`](docs/openapi.yaml) (OpenAPI 3.1).
-- Dokumen lain: [`docs/DEPLOY.md`](docs/DEPLOY.md) (deploy Docker), [`docs/CODE_STYLE.md`](docs/CODE_STYLE.md),
+- Dokumen lain: [`docs/DEPLOY.md`](docs/DEPLOY.md) (deploy Docker), [`docs/RELEASE.md`](docs/RELEASE.md)
+  (alur rilis & CI/CD), [`docs/CODE_STYLE.md`](docs/CODE_STYLE.md),
   [`docs/Testing.md`](docs/Testing.md), [`docs/Commit-convention.md`](docs/Commit-convention.md),
   [`docs/AUDIT.md`](docs/AUDIT.md) (status milestone).
 
