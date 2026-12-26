@@ -1,4 +1,6 @@
 const { sequelize, assertTestDatabase, query } = require('./db');
+const { createServer } = require('../../src/server');
+const { authHeader } = require('../helpers/http');
 const MariaDBOrganizationRepository = require('../../src/repositories/mariadb/MariaDBOrganizationRepository');
 const MariaDBPositionRepository = require('../../src/repositories/mariadb/MariaDBPositionRepository');
 const Organization = require('../../src/entities/Organization');
@@ -105,6 +107,73 @@ describe('Repository timeline (MariaDB tes)', () => {
 
     expect((await positions.findById(b.id)).sortOrder).toBe(1);
     expect((await positions.findById(a.id)).sortOrder).toBe(2);
+  });
+
+  it('hasil reorder posisi bertahan pada admin/organizations, timeline, dan portfolio meski start_date & is_current berbeda', async () => {
+    // ARRANGE
+    const server = await createServer();
+    const org = await createOrg('Reorder E2E');
+    const older = await positions.create(
+      new Position({
+        organizationId: org.id,
+        title: 'Anggota',
+        type: 'member',
+        startDate: '2020-01',
+        isCurrent: false,
+      })
+    );
+    const newerCurrent = await positions.create(
+      new Position({
+        organizationId: org.id,
+        title: 'Ketua',
+        type: 'board',
+        startDate: '2025-01',
+        isCurrent: true,
+      })
+    );
+    const getPositionIds = async (url, extractOrgs, headers = {}) => {
+      const response = await server.inject({ method: 'GET', url, headers });
+      expect(response.statusCode).toBe(200);
+      const found = extractOrgs(response.result.data).find((o) => o.id === org.id);
+      return found.positions.map((p) => p.id);
+    };
+
+    // ASSERT (sebelum reorder → fallback is_current DESC, start_date DESC)
+    expect(await getPositionIds('/api/v1/admin/organizations', (d) => d, authHeader())).toEqual([
+      newerCurrent.id,
+      older.id,
+    ]);
+    expect(await getPositionIds('/api/v1/timeline', (d) => d.work_organization)).toEqual([
+      newerCurrent.id,
+      older.id,
+    ]);
+    expect(await getPositionIds('/api/v1/portfolio', (d) => d.timeline.work_organization)).toEqual([
+      newerCurrent.id,
+      older.id,
+    ]);
+
+    // ACT (reorder manual)
+    const reorderRes = await server.inject({
+      method: 'PATCH',
+      url: `/api/v1/admin/organizations/${org.id}/positions/reorder`,
+      headers: authHeader(),
+      payload: { ids: [older.id, newerCurrent.id] },
+    });
+    expect(reorderRes.statusCode).toBe(204);
+
+    // ASSERT (sesudah reorder → urutan manual bertahan)
+    expect(await getPositionIds('/api/v1/admin/organizations', (d) => d, authHeader())).toEqual([
+      older.id,
+      newerCurrent.id,
+    ]);
+    expect(await getPositionIds('/api/v1/timeline', (d) => d.work_organization)).toEqual([
+      older.id,
+      newerCurrent.id,
+    ]);
+    expect(await getPositionIds('/api/v1/portfolio', (d) => d.timeline.work_organization)).toEqual([
+      older.id,
+      newerCurrent.id,
+    ]);
   });
 
   it('hapus organisasi ikut menghapus posisinya (CASCADE)', async () => {

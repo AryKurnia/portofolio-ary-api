@@ -15,16 +15,15 @@ describe('Organization', () => {
   });
 
   describe('sortForTimeline', () => {
-    it('mengurutkan posisi: current dulu, lalu start_date terbaru, lalu sort_order', () => {
+    it('mengurutkan posisi tanpa sort_order: current dulu, lalu start_date terbaru', () => {
       // ARRANGE
       const organization = new Organization({
         name: 'MAPALA',
         group: 'work_organization',
         positions: [
           position({ id: 1, startDate: '2022-01' }),
-          position({ id: 2, startDate: '2024-01', sortOrder: 2 }),
-          position({ id: 3, startDate: '2024-01', sortOrder: 1 }),
-          position({ id: 4, startDate: '2019-01', isCurrent: true }),
+          position({ id: 2, startDate: '2024-01' }),
+          position({ id: 3, startDate: '2019-01', isCurrent: true }),
         ],
       });
 
@@ -32,7 +31,46 @@ describe('Organization', () => {
       const [sorted] = Organization.sortForTimeline([organization]);
 
       // ASSERT
-      expect(sorted.positions.map((p) => p.id)).toEqual([4, 3, 2, 1]);
+      expect(sorted.positions.map((p) => p.id)).toEqual([3, 2, 1]);
+    });
+
+    it('memprioritaskan sort_order manual di atas is_current dan start_date', () => {
+      // ARRANGE
+      const organization = new Organization({
+        name: 'MAPALA',
+        group: 'work_organization',
+        positions: [
+          position({ id: 1, startDate: '2025-01', isCurrent: true, sortOrder: 2 }),
+          position({ id: 2, startDate: '2020-01', isCurrent: false, sortOrder: 1 }),
+        ],
+      });
+
+      // ACT
+      const [sorted] = Organization.sortForTimeline([organization]);
+
+      // ASSERT
+      expect(sorted.positions.map((p) => p.id)).toEqual([2, 1]);
+    });
+
+    it('menempatkan posisi ber-sort_order di depan dan posisi null fallback ke tanggal', () => {
+      // ARRANGE
+      const organization = new Organization({
+        name: 'MAPALA',
+        group: 'work_organization',
+        positions: [
+          position({ id: 1, startDate: '2022-01', sortOrder: null }),
+          position({ id: 2, startDate: '2020-01', sortOrder: 2 }),
+          position({ id: 3, startDate: '2019-01', sortOrder: 1 }),
+          position({ id: 4, startDate: '2018-01', isCurrent: true, sortOrder: null }),
+          position({ id: 5, startDate: '2024-01', sortOrder: null }),
+        ],
+      });
+
+      // ACT
+      const [sorted] = Organization.sortForTimeline([organization]);
+
+      // ASSERT
+      expect(sorted.positions.map((p) => p.id)).toEqual([3, 2, 4, 5, 1]);
     });
 
     it('mengurutkan organisasi: yang punya posisi current dulu, lalu posisi terbaru, lalu sort_order', () => {
