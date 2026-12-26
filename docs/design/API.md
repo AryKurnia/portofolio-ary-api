@@ -264,7 +264,7 @@ Organisasi dengan 1 posisi tampil sebagai `Timeline Item`; dengan ≥ 2 posisi t
 | Skill | kategori `sort_order` → skill `sort_order` |
 | Project | `sort_order` ASC, lalu `created_at` DESC |
 | Social link | `sort_order` ASC |
-| Posisi di organisasi | `is_current` DESC → `start_date` DESC → `sort_order` |
+| Posisi di organisasi | `sort_order` ASC (bila diurutkan manual, null terakhir) → `is_current` DESC → `start_date` DESC |
 | Organisasi di tiap grup | punya posisi current lebih dulu → `start_date` posisi terbaru DESC → `sort_order` |
 
 Drag & drop di admin mengirim urutan baru lewat endpoint `reorder` (§7).

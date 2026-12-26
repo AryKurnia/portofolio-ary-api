@@ -210,6 +210,8 @@ paths:
       description: |
         Struktur selalu organisasi → posisi; frontend memilih Timeline Item (1 posisi) atau
         Timeline Group (≥ 2 posisi). Organisasi tanpa posisi tidak ditampilkan.
+        Posisi di dalam organisasi mengikuti `sort_order` manual lebih dulu (null terakhir),
+        dengan fallback `is_current` DESC → `start_date` DESC.
       responses:
         '200':
           description: Timeline
@@ -867,7 +869,7 @@ paths:
     get:
       tags: [Timeline]
       summary: Daftar organisasi beserta posisinya
-      description: Diurutkan sesuai aturan timeline (API.md §6), termasuk yang belum lengkap.
+      description: Diurutkan sesuai aturan timeline (posisi mengikuti `sort_order` manual lebih dulu, fallback `is_current` DESC → `start_date` DESC), termasuk yang belum lengkap.
       security:
         - bearerAuth: []
       parameters:

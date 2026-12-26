@@ -17,19 +17,26 @@ class Organization extends Entity {
   }
 
   /**
-   * Urutan timeline (docs/design/API.md §6):
-   * - posisi: is_current DESC → start_date DESC → sort_order ASC (null terakhir)
+   * Urutan timeline:
+   * - posisi: sort_order ASC (bila sudah diurutkan manual, null terakhir) → is_current DESC → start_date DESC
    * - organisasi: punya posisi current dulu → start_date posisi terbaru DESC → sort_order ASC
    * Mengembalikan array baru; tidak mengubah input.
    */
   static sortForTimeline(organizations) {
-    const bySortOrder = (a, b) => (a.sortOrder ?? Infinity) - (b.sortOrder ?? Infinity);
+    const bySortOrder = (a, b) => {
+      const aHasOrder = a.sortOrder != null;
+      const bHasOrder = b.sortOrder != null;
+      if (aHasOrder && bHasOrder) return a.sortOrder - b.sortOrder;
+      if (aHasOrder) return -1;
+      if (bHasOrder) return 1;
+      return 0;
+    };
     const sortPositions = (positions) =>
       [...positions].sort(
         (a, b) =>
+          bySortOrder(a, b) ||
           Number(b.isCurrent) - Number(a.isCurrent) ||
-          b.startDate.localeCompare(a.startDate) ||
-          bySortOrder(a, b)
+          b.startDate.localeCompare(a.startDate)
       );
     const latestStart = (organization) =>
       organization.positions.reduce(
