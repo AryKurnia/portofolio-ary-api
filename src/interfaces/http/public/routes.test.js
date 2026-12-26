@@ -11,6 +11,8 @@ describe('HTTP routes publik /api/v1', () => {
   const profile = {
     greeting: "Hi, I'm Ary",
     tagline: 'dev',
+    roleBadge: 'Web & Back-End',
+    location: 'Makassar, ID',
     about: 'Tentang',
     projectIntro: 'Intro',
     email: 'admin@example.com',
@@ -118,8 +120,10 @@ describe('HTTP routes publik /api/v1', () => {
       'about',
       'email',
       'greeting',
+      'location',
       'photo',
       'project_intro',
+      'role_badge',
       'tagline',
     ]);
   });

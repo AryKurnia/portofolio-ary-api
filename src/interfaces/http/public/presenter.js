@@ -6,6 +6,8 @@ const { displayLabel } = require('../social-links/presenter');
 const toPublicProfile = (profile) => ({
   greeting: profile.greeting,
   tagline: profile.tagline,
+  role_badge: profile.roleBadge || null,
+  location: profile.location || null,
   about: profile.about,
   project_intro: profile.projectIntro || null,
   email: profile.email,

@@ -11,7 +11,16 @@ class UpdateProfile {
 
   // Tombol "Save changes" per section hanya mengirim field section itu.
   // photoMediaId: id media jenis profile_photo, atau null untuk menghapus foto (K13).
-  async execute({ greeting, tagline, about, projectIntro, email, photoMediaId }) {
+  async execute({
+    greeting,
+    tagline,
+    roleBadge,
+    location,
+    about,
+    projectIntro,
+    email,
+    photoMediaId,
+  }) {
     const existingProfile = await this._profileRepository.get();
     if (!existingProfile) {
       throw new NotFoundError('Profile has not been set up yet.');
@@ -33,7 +42,16 @@ class UpdateProfile {
 
     const updatedProfile = new Profile({
       ...existingProfile,
-      ...pickDefined({ greeting, tagline, about, projectIntro, email, photoMediaId }),
+      ...pickDefined({
+        greeting,
+        tagline,
+        roleBadge,
+        location,
+        about,
+        projectIntro,
+        email,
+        photoMediaId,
+      }),
     });
     return this._profileRepository.update(updatedProfile);
   }

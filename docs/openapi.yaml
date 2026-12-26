@@ -1568,11 +1568,14 @@ components:
 
     Profile:
       type: object
-      required: [greeting, tagline, about, project_intro, email, photo, updated_at]
+      required:
+        [greeting, tagline, role_badge, location, about, project_intro, email, photo, updated_at]
       additionalProperties: false
       properties:
         greeting: { type: string, maxLength: 80, example: "Hi, I'm Ary Kurnia" }
         tagline: { type: string, maxLength: 120, example: a Web and Back-End developer }
+        role_badge: { type: [string, 'null'], maxLength: 40, example: 'Web & Back-End' }
+        location: { type: [string, 'null'], maxLength: 60, example: 'Makassar, ID' }
         about: { type: string, maxLength: 1000 }
         project_intro: { type: [string, 'null'], maxLength: 200 }
         email: { type: string, format: email }
@@ -1586,6 +1589,8 @@ components:
       properties:
         greeting: { type: string, maxLength: 80 }
         tagline: { type: string, maxLength: 120 }
+        role_badge: { type: [string, 'null'], maxLength: 40, example: 'Web & Back-End' }
+        location: { type: [string, 'null'], maxLength: 60, example: 'Makassar, ID' }
         about: { type: string, maxLength: 1000 }
         project_intro: { type: [string, 'null'], maxLength: 200 }
         email: { type: string, format: email, maxLength: 254 }
@@ -1793,11 +1798,13 @@ components:
 
     PublicProfile:
       type: object
-      required: [greeting, tagline, about, project_intro, email, photo]
+      required: [greeting, tagline, role_badge, location, about, project_intro, email, photo]
       additionalProperties: false
       properties:
         greeting: { type: string }
         tagline: { type: string }
+        role_badge: { type: [string, 'null'] }
+        location: { type: [string, 'null'] }
         about: { type: string }
         project_intro: { type: [string, 'null'] }
         email: { type: string, format: email }

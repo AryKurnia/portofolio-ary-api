@@ -25,6 +25,8 @@ class MariaDBProfileRepository extends ProfileRepository {
       {
         greeting: profile.greeting,
         tagline: profile.tagline,
+        roleBadge: profile.roleBadge,
+        location: profile.location,
         about: profile.about,
         projectIntro: profile.projectIntro,
         email: profile.email,

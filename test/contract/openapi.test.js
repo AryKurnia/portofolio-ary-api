@@ -106,6 +106,8 @@ const ValidationError = require('../../src/exceptions/ValidationError');
 const profile = {
   greeting: "Hi, I'm Ary",
   tagline: 'a developer',
+  roleBadge: 'Web & Back-End',
+  location: 'Makassar, ID',
   about: 'Tentang saya',
   projectIntro: null,
   email: 'admin@example.com',

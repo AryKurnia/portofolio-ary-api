@@ -5,6 +5,8 @@ const NotFoundError = require('../../exceptions/NotFoundError');
 const existingProfile = {
   greeting: "Hi, I'm Ary",
   tagline: 'a developer',
+  roleBadge: 'Web & Back-End',
+  location: 'Makassar, ID',
   about: 'Tentang saya',
   projectIntro: 'Intro',
   email: 'admin@example.com',
@@ -55,6 +57,57 @@ describe('UpdateProfile use-case', () => {
     const repo = createRepo();
     await new UpdateProfile(repo, mediaRepo()).execute({ projectIntro: null });
     expect(repo.update).toHaveBeenCalledWith(expect.objectContaining({ projectIntro: null }));
+  });
+
+  it('memperbarui roleBadge dan location secara parsial', async () => {
+    // ARRANGE
+    const repo = createRepo();
+
+    // ACT
+    const result = await new UpdateProfile(repo, mediaRepo()).execute({
+      roleBadge: 'Back-End Engineer',
+      location: 'Jakarta, ID',
+    });
+
+    // ASSERT
+    expect(repo.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        ...existingProfile,
+        roleBadge: 'Back-End Engineer',
+        location: 'Jakarta, ID',
+      })
+    );
+    expect(result.roleBadge).toBe('Back-End Engineer');
+    expect(result.location).toBe('Jakarta, ID');
+  });
+
+  it('roleBadge dan location boleh dikosongkan dengan null', async () => {
+    // ARRANGE
+    const repo = createRepo();
+
+    // ACT
+    await new UpdateProfile(repo, mediaRepo()).execute({ roleBadge: null, location: null });
+
+    // ASSERT
+    expect(repo.update).toHaveBeenCalledWith(
+      expect.objectContaining({ roleBadge: null, location: null })
+    );
+  });
+
+  it('roleBadge dan location tidak berubah bila tidak dikirim', async () => {
+    // ARRANGE
+    const repo = createRepo();
+
+    // ACT
+    await new UpdateProfile(repo, mediaRepo()).execute({ greeting: 'Halo' });
+
+    // ASSERT
+    expect(repo.update).toHaveBeenCalledWith(
+      expect.objectContaining({
+        roleBadge: existingProfile.roleBadge,
+        location: existingProfile.location,
+      })
+    );
   });
 
   it('photoMediaId tidak berubah bila tidak dikirim', async () => {
