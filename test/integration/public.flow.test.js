@@ -75,7 +75,17 @@ describe('Endpoint publik (MariaDB tes)', () => {
   it('GET /skills dan /social-links memakai tabel baru (hanya yang terbit)', async () => {
     const skills = (await get('/skills')).result.data;
     expect(Array.isArray(skills)).toBe(true);
-    expect(skills.every((group) => group.items.length > 0)).toBe(true);
+    expect(
+      skills.every(
+        (item) =>
+          typeof item.id === 'number' &&
+          typeof item.name === 'string' &&
+          'logo' in item &&
+          !('is_published' in item) &&
+          !('category_id' in item) &&
+          !('sort_order' in item)
+      )
+    ).toBe(true);
 
     const links = (await get('/social-links')).result.data;
     expect(links.every((link) => link.label && /^https:/.test(link.url))).toBe(true);

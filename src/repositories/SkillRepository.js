@@ -1,7 +1,7 @@
 const Repository = require('./Repository');
 
 class SkillRepository extends Repository {
-  // Urut kategori (sort_order) → skill (sort_order). Bisa difilter per kategori / hanya yang terbit.
+  // Urut sort_order ASC, id ASC. Bisa difilter per kategori / hanya yang terbit.
   async findAll({ categoryId, publishedOnly } = {}) {
     this._notImplemented('findAll');
   }
@@ -10,8 +10,8 @@ class SkillRepository extends Repository {
     this._notImplemented('findById');
   }
 
-  async findByCategoryAndName(categoryId, name) {
-    this._notImplemented('findByCategoryAndName');
+  async findByName(name) {
+    this._notImplemented('findByName');
   }
 
   // → { [categoryId]: jumlah skill }
@@ -31,7 +31,7 @@ class SkillRepository extends Repository {
     this._notImplemented('delete');
   }
 
-  async reorder(categoryId, orderedIds) {
+  async reorder(orderedIds) {
     this._notImplemented('reorder');
   }
 }

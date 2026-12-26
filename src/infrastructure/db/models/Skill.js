@@ -7,7 +7,7 @@ const SkillModel = sequelize.define(
   'Skill',
   {
     id: { type: DataTypes.INTEGER, primaryKey: true, autoIncrement: true },
-    categoryId: { type: DataTypes.INTEGER, allowNull: false },
+    categoryId: { type: DataTypes.INTEGER, allowNull: true },
     name: { type: DataTypes.STRING(40), allowNull: false },
     sortOrder: { type: DataTypes.INTEGER, allowNull: false, defaultValue: 0 },
     logoMediaId: { type: DataTypes.INTEGER, allowNull: true },

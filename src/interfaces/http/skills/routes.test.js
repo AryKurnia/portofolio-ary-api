@@ -66,20 +66,42 @@ describe('HTTP routes /api/v1/admin/skills', () => {
     });
   });
 
-  it('POST menolak tanpa category_id atau nama > 40 karakter', async () => {
-    expect((await inject('POST', '/skills', { name: 'x' })).statusCode).toBe(400);
-    expect(
-      (await inject('POST', '/skills', { category_id: 1, name: 'x'.repeat(41) })).statusCode
-    ).toBe(400);
+  it('POST menerima skill tanpa category_id dan logo_id', async () => {
+    container.createSkill.execute.mockResolvedValue({
+      ...skill,
+      categoryId: null,
+      name: 'Komunikasi',
+      logoMediaId: null,
+      logo: null,
+    });
+    const response = await inject('POST', '/skills', { name: 'Komunikasi' });
+    expect(response.statusCode).toBe(201);
+    expect(container.createSkill.execute).toHaveBeenCalledWith({
+      categoryId: undefined,
+      name: 'Komunikasi',
+      logoMediaId: undefined,
+      isPublished: undefined,
+    });
+    expect(response.result.data).toEqual(
+      expect.objectContaining({ category_id: null, name: 'Komunikasi', logo_id: null, logo: null })
+    );
+  });
+
+  it('POST menolak tanpa nama atau nama > 40 karakter', async () => {
+    expect((await inject('POST', '/skills', {})).statusCode).toBe(400);
+    expect((await inject('POST', '/skills', { name: 'x'.repeat(41) })).statusCode).toBe(400);
     expect(container.createSkill.execute).not.toHaveBeenCalled();
   });
 
-  it('PATCH /skills/reorder wajib category_id dan tidak tertangkap sebagai /skills/{id}', async () => {
+  it('PATCH /skills/reorder menerima ids global dan tidak tertangkap sebagai /skills/{id}', async () => {
     container.reorderSkills.execute.mockResolvedValue(undefined);
-    expect((await inject('PATCH', '/skills/reorder', { ids: [2, 1] })).statusCode).toBe(400);
-    const response = await inject('PATCH', '/skills/reorder', { category_id: 2, ids: [2, 1] });
+    expect((await inject('PATCH', '/skills/reorder', { ids: [] })).statusCode).toBe(400);
+    expect(
+      (await inject('PATCH', '/skills/reorder', { category_id: 2, ids: [2, 1] })).statusCode
+    ).toBe(400);
+    const response = await inject('PATCH', '/skills/reorder', { ids: [2, 1] });
     expect(response.statusCode).toBe(204);
-    expect(container.reorderSkills.execute).toHaveBeenCalledWith(2, [2, 1]);
+    expect(container.reorderSkills.execute).toHaveBeenCalledWith([2, 1]);
     expect(container.updateSkill.execute).not.toHaveBeenCalled();
   });
 

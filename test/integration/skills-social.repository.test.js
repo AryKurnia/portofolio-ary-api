@@ -52,21 +52,42 @@ describe('Repository skills & social links (MariaDB tes)', () => {
     expect(created).not.toHaveProperty('category');
   });
 
-  it('findAll: urut kategori lalu sort_order, filter kategori & hanya terbit', async () => {
+  it('menyimpan skill tanpa kategori dan tanpa logo sebagai terbit', async () => {
+    const created = await skills.create(
+      new Skill({ name: `${PREFIX}Komunikasi`, sortOrder: 0, isPublished: true })
+    );
+    expect(created).toEqual(
+      expect.objectContaining({
+        categoryId: null,
+        name: `${PREFIX}Komunikasi`,
+        logoMediaId: null,
+        logo: null,
+        isPublished: true,
+      })
+    );
+  });
+
+  it('findAll: urut sort_order global, filter kategori & hanya terbit', async () => {
     await skills.create(
-      new Skill({ categoryId: catB, name: `${PREFIX}B2`, sortOrder: 2, isPublished: false })
+      new Skill({ categoryId: catB, name: `${PREFIX}B2`, sortOrder: 20, isPublished: false })
     );
     await skills.create(
-      new Skill({ categoryId: catB, name: `${PREFIX}B1`, sortOrder: 1, isPublished: false })
+      new Skill({ categoryId: catB, name: `${PREFIX}B1`, sortOrder: 10, isPublished: false })
     );
     await skills.create(
-      new Skill({ categoryId: catA, name: `${PREFIX}A0`, sortOrder: 0, isPublished: false })
+      new Skill({ categoryId: catA, name: `${PREFIX}A0`, sortOrder: 5, isPublished: false })
     );
 
     const ours = (await skills.findAll())
       .filter((s) => s.name.startsWith(PREFIX))
       .map((s) => s.name);
-    expect(ours).toEqual([`${PREFIX}A0`, `${PREFIX}Node.js`, `${PREFIX}B1`, `${PREFIX}B2`]);
+    expect(ours).toEqual([
+      `${PREFIX}Komunikasi`,
+      `${PREFIX}Node.js`,
+      `${PREFIX}A0`,
+      `${PREFIX}B1`,
+      `${PREFIX}B2`,
+    ]);
     expect((await skills.findAll({ categoryId: catB })).map((s) => s.name)).toEqual([
       `${PREFIX}B1`,
       `${PREFIX}B2`,
@@ -74,27 +95,28 @@ describe('Repository skills & social links (MariaDB tes)', () => {
     expect((await skills.findAll({ publishedOnly: true })).every((s) => s.isPublished)).toBe(true);
   });
 
-  it('countByCategory, findByCategoryAndName, reorder dalam kategori', async () => {
+  it('countByCategory mengabaikan skill tanpa kategori, findByName, reorder global lintas kategori', async () => {
     const counts = await skills.countByCategory();
     expect(counts[catB]).toBe(2);
-    const b1 = await skills.findByCategoryAndName(catB, `${PREFIX}B1`);
-    const b2 = await skills.findByCategoryAndName(catB, `${PREFIX}B2`);
+    expect(counts[null]).toBeUndefined();
+    const a0 = await skills.findByName(`${PREFIX}A0`);
+    const b2 = await skills.findByName(`${PREFIX}B2`);
+    const allIds = (await skills.findAll()).map((s) => s.id);
+    const reordered = [b2.id, a0.id, ...allIds.filter((id) => id !== b2.id && id !== a0.id)];
 
-    await skills.reorder(catB, [b2.id, b1.id]);
+    await skills.reorder(reordered);
 
-    expect((await skills.findAll({ categoryId: catB })).map((s) => s.name)).toEqual([
-      `${PREFIX}B2`,
-      `${PREFIX}B1`,
-    ]);
+    const after = (await skills.findAll()).slice(0, 2).map((s) => s.name);
+    expect(after).toEqual([`${PREFIX}B2`, `${PREFIX}A0`]);
   });
 
-  it('nama unik per kategori, tapi boleh sama di kategori lain', async () => {
-    await expect(
-      skills.create(new Skill({ categoryId: catB, name: `${PREFIX}B1`, isPublished: false }))
-    ).rejects.toThrow();
+  it('nama skill unik secara global (lintas kategori dan tanpa kategori)', async () => {
     await expect(
       skills.create(new Skill({ categoryId: catA, name: `${PREFIX}B1`, isPublished: false }))
-    ).resolves.toBeDefined();
+    ).rejects.toThrow();
+    await expect(
+      skills.create(new Skill({ categoryId: null, name: `${PREFIX}B1`, isPublished: false }))
+    ).rejects.toThrow();
   });
 
   it('kategori yang masih berisi skill tidak bisa dihapus di level database (RESTRICT)', async () => {

@@ -235,18 +235,15 @@ describe('HTTP routes publik /api/v1', () => {
     ]);
   });
 
-  it('skills dikelompokkan per kategori tanpa field admin', async () => {
+  it('skills mengembalikan daftar datar tanpa field admin (termasuk logo null)', async () => {
     container.listPublishedSkills.execute.mockResolvedValue([
-      {
-        category: { id: 2, name: 'Backend', sortOrder: 2 },
-        items: [
-          { id: 10, categoryId: 2, name: 'Node.js', logo: null, isPublished: true, sortOrder: 1 },
-        ],
-      },
+      { id: 10, categoryId: 2, name: 'Node.js', logo: null, isPublished: true, sortOrder: 1 },
+      { id: 11, categoryId: null, name: 'Komunikasi', logo: null, isPublished: true, sortOrder: 2 },
     ]);
     const response = await get('/skills');
     expect(response.result.data).toEqual([
-      { category: { id: 2, name: 'Backend' }, items: [{ id: 10, name: 'Node.js', logo: null }] },
+      { id: 10, name: 'Node.js', logo: null },
+      { id: 11, name: 'Komunikasi', logo: null },
     ]);
   });
 

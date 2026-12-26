@@ -7,10 +7,10 @@ class CreateSkill {
     this._deps = deps;
   }
 
-  async execute({ categoryId, name, logoMediaId, isPublished }) {
+  async execute({ categoryId = null, name, logoMediaId, isPublished }) {
     const skill = new Skill({ categoryId, name, logoMediaId, isPublished });
     await validateSkill(skill, this._deps);
-    skill.sortOrder = await nextSortOrder(this._deps.skillRepository, categoryId);
+    skill.sortOrder = await nextSortOrder(this._deps.skillRepository);
     return this._deps.skillRepository.create(skill);
   }
 }

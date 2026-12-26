@@ -75,19 +75,15 @@ const toPublicCertificate = (certificate) => ({
   file: toPublicCertificateFile(certificate.file),
 });
 
-const toPublicSkillGroups = (groups) =>
-  groups.map(({ category, items }) => ({
-    category: { id: category.id, name: category.name },
-    items: items.map((skill) => ({
-      id: skill.id,
-      name: skill.name,
-      logo: toImageResponse(skill.logo),
-    })),
-  }));
+const toPublicSkill = (skill) => ({
+  id: skill.id,
+  name: skill.name,
+  logo: toImageResponse(skill.logo),
+});
 
 const toPublicPortfolio = ({ profile, skills, projects, timeline, socialLinks, certificates }) => ({
   profile: toPublicProfile(profile),
-  skills: toPublicSkillGroups(skills),
+  skills: skills.map(toPublicSkill),
   projects: {
     items: projects.items.map(toPublicProject),
     total: projects.total,
@@ -104,6 +100,6 @@ module.exports = {
   toPublicTimeline,
   toPublicSocialLink,
   toPublicCertificate,
-  toPublicSkillGroups,
+  toPublicSkill,
   toPublicPortfolio,
 };
