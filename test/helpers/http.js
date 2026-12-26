@@ -56,6 +56,8 @@ const USE_CASES = [
   'updateCertificate',
   'deleteCertificate',
   'reorderCertificates',
+  'recordAnalyticsEvent',
+  'getAnalyticsSummary',
 ];
 
 // Dipakai di dalam factory jest.mock('.../infrastructure/container', ...).

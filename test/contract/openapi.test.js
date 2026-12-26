@@ -1026,7 +1026,53 @@ scenarios.push(
     '/admin/social-links/99',
     { auth: true },
     rejects('deleteSocialLink', notFound),
-  ]
+  ],
+
+  // --- Analytics ---
+  [
+    'POST',
+    '/analytics/events',
+    '/analytics/events',
+    { payload: { type: 'page_view', path: '/' } },
+    resolves('recordAnalyticsEvent', { accepted: true }),
+  ],
+  ['POST', '/analytics/events', '/analytics/events', { payload: { type: 'invalid', path: '/' } }],
+  [
+    'POST',
+    '/analytics/events',
+    '/analytics/events',
+    { payload: { type: 'page_view', path: '/' } },
+    rejects('recordAnalyticsEvent', () =>
+      Promise.reject(new (require('../../src/exceptions/RateLimitError'))())
+    ),
+  ],
+  [
+    'GET',
+    '/admin/analytics',
+    '/admin/analytics?range=30d',
+    { auth: true },
+    resolves('getAnalyticsSummary', {
+      range: '30d',
+      kpis: {
+        uniqueVisitors: { value: 10, deltaPct: 14.2 },
+        pageViews: { value: 25, deltaPct: 18.6, perVisitor: 2.5 },
+        projectClicks: { value: 7, deltaPct: 9.4, split: { visit: 4, source: 2, archive: 1 } },
+        contactClicks: { value: 3, deltaPct: 6, split: { email: 2, social: 1 } },
+      },
+      dailyVisitors: {
+        peak: { date: '2026-12-18', visitors: 5 },
+        avgPerDay: 1.2,
+        series: [{ date: '2026-12-18', visitors: 5, pageViews: 12 }],
+      },
+      topReferrers: [{ source: 'Direct', visitors: 10, sharePct: 100 }],
+      topProjects: [{ projectId: 1, label: 'Portfolio', clicks: 7, sharePct: 100 }],
+      devices: [{ device: 'desktop', visitors: 10, sharePct: 100 }],
+      browsers: [{ browser: 'Chrome', sharePct: 100 }],
+      topCountries: [{ countryCode: 'ID', countryName: 'Indonesia', visitors: 10, sharePct: 100 }],
+    }),
+  ],
+  ['GET', '/admin/analytics', '/admin/analytics?range=1y', { auth: true }],
+  ['GET', '/admin/analytics', '/admin/analytics', {}]
 );
 
 describe('Kontrak docs/openapi.yaml', () => {

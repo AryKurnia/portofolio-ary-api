@@ -42,6 +42,7 @@ tags:
   - name: Skill Categories
   - name: Projects
   - name: Certificates
+  - name: Analytics
   - name: Uploads
 
 security: []
@@ -266,6 +267,79 @@ paths:
                   data:
                     type: array
                     items: { $ref: '#/components/schemas/PublicCertificate' }
+
+  # ============================================================
+  # ANALYTICS (publik cookieless & dashboard admin)
+  # ============================================================
+  /analytics/events:
+    post:
+      tags: [Analytics]
+      summary: Catat event pengunjung anonim (cookieless & non-PII)
+      description: |
+        Analitik pihak pertama **100% cookieless dan non-PII**:
+        - Pengunjung unik dihitung dari **daily salted hash** yang direset tiap hari UTC.
+        - `Referer` hanya diambil **hostname**-nya (query string & path dibuang).
+        - `User-Agent` hanya diagregasi menjadi kategori perangkat & browser umum.
+        - Lokasi hanya diresolusi ke tingkat **negara** (header Cloudflare / fallback GeoIP).
+        - Tidak ada cookie, alamat IP mentah, maupun PII yang disimpan.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AnalyticsEventInput' }
+      responses:
+        '202':
+          description: Event diterima untuk agregasi
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data:
+                    type: object
+                    required: [accepted]
+                    additionalProperties: false
+                    properties:
+                      accepted: { type: boolean, const: true }
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          description: Terlalu banyak event dari sumber yang sama
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+
+  /admin/analytics:
+    get:
+      tags: [Analytics]
+      summary: Ringkasan statistik pengunjung cookieless untuk Admin Dashboard
+      description: Mengembalikan KPI agregat, tren harian, referrer, klik project, perangkat/browser, dan negara.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: range
+          in: query
+          description: Jendela waktu analitik
+          schema:
+            type: string
+            enum: [7d, 30d, 90d, all]
+            default: 30d
+      responses:
+        '200':
+          description: Ringkasan analitik pengunjung
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                properties:
+                  data: { $ref: '#/components/schemas/AnalyticsSummary' }
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
 
   # ============================================================
   # HEALTH
@@ -2156,6 +2230,166 @@ components:
           oneOf:
             - $ref: '#/components/schemas/PublicCertificateFile'
             - type: 'null'
+
+    AnalyticsEventInput:
+      type: object
+      required: [type, path]
+      additionalProperties: false
+      properties:
+        type:
+          type: string
+          enum:
+            [page_view, project_visit, project_source, project_archive, contact_email, contact_social]
+        path:
+          type: string
+          minLength: 1
+          maxLength: 200
+          example: /
+        project_id:
+          type: [integer, 'null']
+          minimum: 1
+        target:
+          type: [string, 'null']
+          maxLength: 60
+          example: github
+        referrer:
+          type: [string, 'null']
+          maxLength: 512
+
+    AnalyticsSummary:
+      type: object
+      required:
+        [range, kpis, daily_visitors, top_referrers, top_projects, devices, browsers, top_countries]
+      additionalProperties: false
+      properties:
+        range:
+          type: string
+          enum: [7d, 30d, 90d, all]
+        kpis:
+          type: object
+          required: [unique_visitors, page_views, project_clicks, contact_clicks]
+          additionalProperties: false
+          properties:
+            unique_visitors:
+              type: object
+              required: [value, delta_pct]
+              additionalProperties: false
+              properties:
+                value: { type: integer, minimum: 0, example: 1284 }
+                delta_pct: { type: number, example: 14.2 }
+            page_views:
+              type: object
+              required: [value, delta_pct, per_visitor]
+              additionalProperties: false
+              properties:
+                value: { type: integer, minimum: 0, example: 3940 }
+                delta_pct: { type: number, example: 18.6 }
+                per_visitor: { type: number, minimum: 0, example: 3.1 }
+            project_clicks:
+              type: object
+              required: [value, delta_pct, split]
+              additionalProperties: false
+              properties:
+                value: { type: integer, minimum: 0, example: 612 }
+                delta_pct: { type: number, example: 9.4 }
+                split:
+                  type: object
+                  required: [visit, source, archive]
+                  additionalProperties: false
+                  properties:
+                    visit: { type: integer, minimum: 0, example: 388 }
+                    source: { type: integer, minimum: 0, example: 188 }
+                    archive: { type: integer, minimum: 0, example: 36 }
+            contact_clicks:
+              type: object
+              required: [value, delta_pct, split]
+              additionalProperties: false
+              properties:
+                value: { type: integer, minimum: 0, example: 89 }
+                delta_pct: { type: number, example: 6.0 }
+                split:
+                  type: object
+                  required: [email, social]
+                  additionalProperties: false
+                  properties:
+                    email: { type: integer, minimum: 0 }
+                    social: { type: integer, minimum: 0 }
+        daily_visitors:
+          type: object
+          required: [peak, avg_per_day, series]
+          additionalProperties: false
+          properties:
+            peak:
+              oneOf:
+                - type: object
+                  required: [date, visitors]
+                  additionalProperties: false
+                  properties:
+                    date: { type: string, format: date, example: '2026-12-18' }
+                    visitors: { type: integer, minimum: 0, example: 78 }
+                - type: 'null'
+            avg_per_day: { type: number, minimum: 0, example: 43 }
+            series:
+              type: array
+              items:
+                type: object
+                required: [date, visitors, page_views]
+                additionalProperties: false
+                properties:
+                  date: { type: string, format: date }
+                  visitors: { type: integer, minimum: 0 }
+                  page_views: { type: integer, minimum: 0 }
+        top_referrers:
+          type: array
+          items:
+            type: object
+            required: [source, visitors, share_pct]
+            additionalProperties: false
+            properties:
+              source: { type: string, example: github.com }
+              visitors: { type: integer, minimum: 0, example: 346 }
+              share_pct: { type: number, minimum: 0, maximum: 100, example: 27 }
+        top_projects:
+          type: array
+          items:
+            type: object
+            required: [project_id, label, clicks, share_pct]
+            additionalProperties: false
+            properties:
+              project_id: { type: [integer, 'null'] }
+              label: { type: string, example: Personal Portfolio }
+              clicks: { type: integer, minimum: 0, example: 264 }
+              share_pct: { type: number, minimum: 0, maximum: 100, example: 43 }
+        devices:
+          type: array
+          items:
+            type: object
+            required: [device, visitors, share_pct]
+            additionalProperties: false
+            properties:
+              device: { type: string, enum: [desktop, mobile, tablet] }
+              visitors: { type: integer, minimum: 0, example: 822 }
+              share_pct: { type: number, minimum: 0, maximum: 100, example: 64 }
+        browsers:
+          type: array
+          items:
+            type: object
+            required: [browser, share_pct]
+            additionalProperties: false
+            properties:
+              browser: { type: string, example: Chrome }
+              share_pct: { type: number, minimum: 0, maximum: 100, example: 58 }
+        top_countries:
+          type: array
+          items:
+            type: object
+            required: [country_code, country_name, visitors, share_pct]
+            additionalProperties: false
+            properties:
+              country_code: { type: string, minLength: 2, maxLength: 2, example: ID }
+              country_name: { type: string, example: Indonesia }
+              visitors: { type: integer, minimum: 0, example: 950 }
+              share_pct: { type: number, minimum: 0, maximum: 100, example: 74 }
 
     PaginationMeta:
       type: object

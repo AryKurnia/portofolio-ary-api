@@ -15,6 +15,7 @@ const MariaDBSkillCategoryRepository = require('../repositories/mariadb/MariaDBS
 const MariaDBProjectRepository = require('../repositories/mariadb/MariaDBProjectRepository');
 const MariaDBMediaRepository = require('../repositories/mariadb/MariaDBMediaRepository');
 const MariaDBCertificateRepository = require('../repositories/mariadb/MariaDBCertificateRepository');
+const MariaDBAnalyticsRepository = require('../repositories/mariadb/MariaDBAnalyticsRepository');
 
 // Security
 const BcryptPasswordHasher = require('./security/BcryptPasswordHasher');
@@ -25,6 +26,11 @@ const SharpImageProcessor = require('./media/SharpImageProcessor');
 
 // GitHub
 const FetchGitHubRepoClient = require('./github/FetchGitHubRepoClient');
+
+// Analytics
+const HmacVisitorHasher = require('./analytics/HmacVisitorHasher');
+const HybridGeoIpResolver = require('./analytics/HybridGeoIpResolver');
+const MemoryEventRateLimiter = require('./analytics/MemoryEventRateLimiter');
 
 // File Storage
 const minioClient = require('./storage/minioClient');
@@ -106,6 +112,10 @@ const CreateCertificate = require('../use-cases/certificate/CreateCertificate');
 const UpdateCertificate = require('../use-cases/certificate/UpdateCertificate');
 const DeleteCertificate = require('../use-cases/certificate/DeleteCertificate');
 const ReorderCertificates = require('../use-cases/certificate/ReorderCertificates');
+
+// Analytics
+const RecordAnalyticsEvent = require('../use-cases/analytics/RecordAnalyticsEvent');
+const GetAnalyticsSummary = require('../use-cases/analytics/GetAnalyticsSummary');
 // End Use-cases
 
 const skillRepository = new MariaDBSkillRepository();
@@ -119,8 +129,12 @@ const skillCategoryRepository = new MariaDBSkillCategoryRepository();
 const projectRepository = new MariaDBProjectRepository();
 const mediaRepository = new MariaDBMediaRepository();
 const certificateRepository = new MariaDBCertificateRepository();
+const analyticsRepository = new MariaDBAnalyticsRepository();
 const imageProcessor = new SharpImageProcessor();
 const githubRepoClient = new FetchGitHubRepoClient();
+const visitorHasher = new HmacVisitorHasher(config.analytics.hashSalt);
+const geoIpResolver = new HybridGeoIpResolver();
+const eventRateLimiter = new MemoryEventRateLimiter();
 const passwordHasher = new BcryptPasswordHasher();
 const tokenManager = new JwtTokenManager({
   secret: config.jwt.secret,
@@ -214,4 +228,13 @@ module.exports = {
   updateCertificate: new UpdateCertificate(certificateDeps),
   deleteCertificate: new DeleteCertificate(certificateDeps),
   reorderCertificates: new ReorderCertificates(certificateDeps),
+  // Analytics
+  recordAnalyticsEvent: new RecordAnalyticsEvent({
+    analyticsRepository,
+    projectRepository,
+    visitorHasher,
+    geoIpResolver,
+    rateLimiter: eventRateLimiter,
+  }),
+  getAnalyticsSummary: new GetAnalyticsSummary({ analyticsRepository }),
 };
