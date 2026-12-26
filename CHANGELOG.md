@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.0.1](https://github.com/AryKurnia/portofolio-ary-api/compare/v2.0.0...v2.0.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* **timeline:** prioritaskan sort_order manual saat mengurutkan posisi organisasi ([565535b](https://github.com/AryKurnia/portofolio-ary-api/commit/565535b94db55261690fd1a2dfca16226955c258))
+* **timeline:** prioritaskan sort_order manual saat mengurutkan posisi… ([3d3124f](https://github.com/AryKurnia/portofolio-ary-api/commit/3d3124f5ce4ae29fa739fbb182ebdf55e6690e56))
+
 ## [2.0.0](https://github.com/AryKurnia/portofolio-ary-api/compare/v1.0.0...v2.0.0) (2026-12-26)
 
 
