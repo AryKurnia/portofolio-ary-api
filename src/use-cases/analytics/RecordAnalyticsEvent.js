@@ -1,7 +1,7 @@
 const AnalyticsEvent = require('../../entities/AnalyticsEvent');
 const RateLimitError = require('../../exceptions/RateLimitError');
-const parseUserAgent = require('../../infrastructure/analytics/parseUserAgent');
-const normalizeReferrerHost = require('../../infrastructure/analytics/normalizeReferrerHost');
+const parseUserAgent = require('../../analytics/parseUserAgent');
+const normalizeReferrerHost = require('../../analytics/normalizeReferrerHost');
 
 class RecordAnalyticsEvent {
   constructor({

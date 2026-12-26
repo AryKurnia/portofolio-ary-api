@@ -260,6 +260,19 @@ describe('UpdateProject use-case', () => {
     );
   });
 
+  it('mencoba sinkronisasi ulang bila repo_url sama tetapi metadata repo masih null', async () => {
+    const d = createDeps({
+      project: new Project({ ...existing, repo: null }),
+      repoResult: { status: 'ok', repo: repoInfo },
+    });
+    await updateUseCase(d).execute(1, { repoUrl: existing.repoUrl });
+    expect(d.githubRepoClient.fetchRepo).toHaveBeenCalledWith(existing.repoUrl);
+    expect(d.projectRepository.update).toHaveBeenCalledWith(
+      1,
+      expect.objectContaining({ repoUrl: existing.repoUrl, repo: repoInfo })
+    );
+  });
+
   it('menghapus link tanpa mematikan tombol ditolak (validasi data gabungan)', async () => {
     const d = createDeps();
     await expect(detailsOf(updateUseCase(d).execute(1, { linkUrl: null }))).resolves.toEqual([

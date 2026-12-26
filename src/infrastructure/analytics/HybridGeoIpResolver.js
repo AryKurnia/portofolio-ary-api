@@ -6,17 +6,6 @@ const HEADER_KEYS = ['cf-ipcountry', 'x-country-code', 'x-vercel-ip-country'];
 const PRIVATE_IP_RE =
   /^(::1|::ffff:127\.|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|fe80:|fc|fd)/i;
 
-const regionNames = new Intl.DisplayNames(['en'], { type: 'region' });
-
-const resolveCountryName = (code) => {
-  if (!code) return 'Unknown';
-  try {
-    return regionNames.of(code) || code;
-  } catch {
-    return code;
-  }
-};
-
 const normalizeCode = (value) => {
   if (typeof value !== 'string') return null;
   const upper = value.trim().toUpperCase();
@@ -60,4 +49,3 @@ class HybridGeoIpResolver extends GeoIpResolver {
 }
 
 module.exports = HybridGeoIpResolver;
-module.exports.resolveCountryName = resolveCountryName;

@@ -62,7 +62,7 @@ class UpdateProject {
 
     if (repoUrl === null) {
       updated.repo = null;
-    } else if (repoUrl !== undefined && repoUrl !== existing.repoUrl) {
+    } else if (repoUrl !== undefined && (repoUrl !== existing.repoUrl || !existing.repo)) {
       updated.repo = await resolveProjectRepo(repoUrl, this._githubRepoClient, this._logger);
     }
 

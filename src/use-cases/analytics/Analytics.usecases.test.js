@@ -153,6 +153,25 @@ describe('GetAnalyticsSummary use-case', () => {
     });
   });
 
+  it('menghitung sharePct topProjects dari total projectClicks, bukan hanya jumlah top projects', async () => {
+    const analyticsRepository = {
+      getSummary: jest.fn().mockResolvedValue({
+        ...rawSummary,
+        kpis: { ...rawSummary.kpis, projectVisit: 6, projectSource: 4, projectArchive: 0 },
+        projects: [{ projectId: 1, label: 'Portfolio', clicks: 5 }],
+      }),
+      getKpiCounts: jest.fn().mockResolvedValue(rawSummary.kpis),
+    };
+
+    const result = await new GetAnalyticsSummary({
+      analyticsRepository,
+      now: () => fixedNow,
+    }).execute({ range: '7d' });
+
+    expect(result.kpis.projectClicks.value).toBe(10);
+    expect(result.topProjects[0].sharePct).toBe(50);
+  });
+
   it('menangani range=all dengan data kosong tanpa memanggil periode pembanding', async () => {
     const analyticsRepository = {
       getSummary: jest.fn().mockResolvedValue({

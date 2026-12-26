@@ -1,4 +1,4 @@
-const { resolveCountryName } = require('../../infrastructure/analytics/HybridGeoIpResolver');
+const resolveCountryName = require('../../analytics/resolveCountryName');
 
 const RANGE_DAYS = {
   '7d': 7,
@@ -79,7 +79,6 @@ class GetAnalyticsSummary {
     const avgPerDay = series.length ? round1(totalSeriesVisitors / series.length) : 0;
 
     const referrerTotal = summary.referrers.reduce((sum, r) => sum + r.visitors, 0);
-    const projectTotal = summary.projects.reduce((sum, p) => sum + p.clicks, 0);
     const deviceTotal = summary.devices.reduce((sum, d) => sum + d.visitors, 0);
     const browserTotal = summary.browsers.reduce((sum, b) => sum + b.visitors, 0);
     const countryTotal = summary.countries.reduce((sum, c) => sum + c.visitors, 0);
@@ -128,7 +127,7 @@ class GetAnalyticsSummary {
         projectId: p.projectId,
         label: p.label,
         clicks: p.clicks,
-        sharePct: calcSharePct(p.clicks, projectTotal),
+        sharePct: calcSharePct(p.clicks, projectClicks),
       })),
       devices: summary.devices.map((d) => ({
         device: d.device,

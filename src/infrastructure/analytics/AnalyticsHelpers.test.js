@@ -1,9 +1,9 @@
 const HmacVisitorHasher = require('./HmacVisitorHasher');
 const HybridGeoIpResolver = require('./HybridGeoIpResolver');
-const { resolveCountryName } = HybridGeoIpResolver;
 const MemoryEventRateLimiter = require('./MemoryEventRateLimiter');
-const parseUserAgent = require('./parseUserAgent');
-const normalizeReferrerHost = require('./normalizeReferrerHost');
+const resolveCountryName = require('../../analytics/resolveCountryName');
+const parseUserAgent = require('../../analytics/parseUserAgent');
+const normalizeReferrerHost = require('../../analytics/normalizeReferrerHost');
 
 describe('HmacVisitorHasher', () => {
   it('menghasilkan hash 32 hex deterministik per hari dan berubah saat tanggal berganti', () => {
