@@ -11,6 +11,8 @@ describe('HTTP routes publik /api/v1', () => {
   const profile = {
     greeting: "Hi, I'm Ary",
     tagline: 'dev',
+    roleBadge: 'Web & Back-End',
+    location: 'Makassar, ID',
     about: 'Tentang',
     projectIntro: 'Intro',
     email: 'admin@example.com',
@@ -118,8 +120,10 @@ describe('HTTP routes publik /api/v1', () => {
       'about',
       'email',
       'greeting',
+      'location',
       'photo',
       'project_intro',
+      'role_badge',
       'tagline',
     ]);
   });
@@ -135,9 +139,29 @@ describe('HTTP routes publik /api/v1', () => {
       title: 'FitAI',
       description: 'x',
       image: null,
+      images: [],
+      role: null,
+      team: null,
+      tech_stack: [],
       link_url: 'https://fit.ai',
+      repo_url: null,
+      repo: null,
       show_button: true,
     });
+  });
+
+  it('GET /projects meneruskan filter type=open-source dan menolak nilai tidak valid', async () => {
+    container.listPublishedProjects.execute.mockResolvedValue({
+      data: [project],
+      meta: { page: 1, limit: 12, total: 1 },
+    });
+    await get('/projects?type=open-source');
+    expect(container.listPublishedProjects.execute).toHaveBeenCalledWith({
+      page: 1,
+      limit: 12,
+      type: 'open-source',
+    });
+    expect((await get('/projects?type=other')).statusCode).toBe(400);
   });
 
   it('gambar project berisi URL utama + URL tiap varian, dibangun dari object key', async () => {
@@ -231,18 +255,15 @@ describe('HTTP routes publik /api/v1', () => {
     ]);
   });
 
-  it('skills dikelompokkan per kategori tanpa field admin', async () => {
+  it('skills mengembalikan daftar datar tanpa field admin (termasuk logo null)', async () => {
     container.listPublishedSkills.execute.mockResolvedValue([
-      {
-        category: { id: 2, name: 'Backend', sortOrder: 2 },
-        items: [
-          { id: 10, categoryId: 2, name: 'Node.js', logo: null, isPublished: true, sortOrder: 1 },
-        ],
-      },
+      { id: 10, categoryId: 2, name: 'Node.js', logo: null, isPublished: true, sortOrder: 1 },
+      { id: 11, categoryId: null, name: 'Komunikasi', logo: null, isPublished: true, sortOrder: 2 },
     ]);
     const response = await get('/skills');
     expect(response.result.data).toEqual([
-      { category: { id: 2, name: 'Backend' }, items: [{ id: 10, name: 'Node.js', logo: null }] },
+      { id: 10, name: 'Node.js', logo: null },
+      { id: 11, name: 'Komunikasi', logo: null },
     ]);
   });
 

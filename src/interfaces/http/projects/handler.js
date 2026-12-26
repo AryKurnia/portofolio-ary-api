@@ -5,7 +5,12 @@ const toProjectInput = (payload) => ({
   title: payload.title,
   description: payload.description,
   imageMediaId: payload.image_id,
+  imageMediaIds: payload.image_ids,
+  role: payload.role,
+  team: payload.team,
+  techStack: payload.tech_stack,
   linkUrl: payload.link_url,
+  repoUrl: payload.repo_url,
   showButton: payload.show_button,
   isPublished: payload.is_published,
 });

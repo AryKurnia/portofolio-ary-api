@@ -21,10 +21,10 @@ const createDeps = ({
       .fn()
       .mockResolvedValue([
         existing,
-        new Skill({ id: 2, categoryId: 1, name: 'hapi', sortOrder: 3 }),
+        new Skill({ id: 2, categoryId: 2, name: 'hapi', sortOrder: 3 }),
       ]),
     findById: jest.fn().mockResolvedValue(skill),
-    findByCategoryAndName: jest.fn().mockResolvedValue(duplicate),
+    findByName: jest.fn().mockResolvedValue(duplicate),
     create: jest.fn().mockImplementation(async (s) => ({ ...s, id: 9 })),
     update: jest.fn().mockImplementation(async (id, s) => ({ ...s, id })),
     delete: jest.fn().mockResolvedValue(undefined),
@@ -52,27 +52,29 @@ describe('ListSkills & GetSkill use-case', () => {
 describe('CreateSkill use-case', () => {
   const input = { categoryId: 1, name: 'Express', logoMediaId: 5 };
 
-  it('membuat skill terbit di urutan terakhir kategorinya', async () => {
+  it('membuat skill terbit di urutan terakhir global', async () => {
     const deps = createDeps();
     await new CreateSkill(deps).execute(input);
-    expect(deps.skillRepository.findAll).toHaveBeenCalledWith({ categoryId: 1 });
+    expect(deps.skillRepository.findAll).toHaveBeenCalledWith();
     expect(deps.skillRepository.create).toHaveBeenCalledWith(
       expect.objectContaining({ name: 'Express', isPublished: true, sortOrder: 4 })
     );
   });
 
-  it('menolak skill terbit tanpa logo', async () => {
+  it('menerima skill terbit tanpa category_id dan tanpa logo', async () => {
     const deps = createDeps();
-    await expect(
-      fieldsOf(new CreateSkill(deps).execute({ categoryId: 1, name: 'Express' }))
-    ).resolves.toEqual(['logo_id']);
-    expect(deps.skillRepository.create).not.toHaveBeenCalled();
-  });
-
-  it('menerima skill belum terbit tanpa logo', async () => {
-    const deps = createDeps();
-    await new CreateSkill(deps).execute({ categoryId: 1, name: 'Express', isPublished: false });
-    expect(deps.skillRepository.create).toHaveBeenCalled();
+    await new CreateSkill(deps).execute({ name: 'Komunikasi' });
+    expect(deps.skillCategoryRepository.findById).not.toHaveBeenCalled();
+    expect(deps.mediaRepository.findById).not.toHaveBeenCalled();
+    expect(deps.skillRepository.create).toHaveBeenCalledWith(
+      expect.objectContaining({
+        categoryId: null,
+        name: 'Komunikasi',
+        logoMediaId: null,
+        isPublished: true,
+        sortOrder: 4,
+      })
+    );
   });
 
   it.each([
@@ -86,11 +88,12 @@ describe('CreateSkill use-case', () => {
     expect(deps.skillRepository.create).not.toHaveBeenCalled();
   });
 
-  it('melempar ConflictError bila nama sudah ada di kategori itu', async () => {
+  it('melempar ConflictError bila nama sudah dipakai skill lain', async () => {
     const deps = createDeps({ duplicate: existing });
     await expect(new CreateSkill(deps).execute({ ...input, name: 'Node.js' })).rejects.toThrow(
       ConflictError
     );
+    expect(deps.skillRepository.findByName).toHaveBeenCalledWith('Node.js');
     expect(deps.skillRepository.create).not.toHaveBeenCalled();
   });
 
@@ -117,21 +120,23 @@ describe('UpdateSkill use-case', () => {
     expect(deps.skillRepository.update).toHaveBeenCalled();
   });
 
-  it('pindah kategori → ditaruh di urutan terakhir kategori baru', async () => {
+  it('mengubah categoryId (termasuk ke null) mempertahankan urutan global', async () => {
     const deps = createDeps();
-    await new UpdateSkill(deps).execute(1, { categoryId: 2 });
-    expect(deps.skillRepository.findAll).toHaveBeenCalledWith({ categoryId: 2 });
+    await new UpdateSkill(deps).execute(1, { categoryId: null });
+    expect(deps.skillCategoryRepository.findById).not.toHaveBeenCalled();
     expect(deps.skillRepository.update).toHaveBeenCalledWith(
       1,
-      expect.objectContaining({ categoryId: 2, sortOrder: 4 })
+      expect.objectContaining({ categoryId: null, sortOrder: 2 })
     );
   });
 
-  it('menghapus logo pada skill terbit ditolak (validasi data gabungan)', async () => {
+  it('menghapus logo pada skill terbit diizinkan', async () => {
     const deps = createDeps();
-    await expect(
-      fieldsOf(new UpdateSkill(deps).execute(1, { logoMediaId: null }))
-    ).resolves.toEqual(['logo_id']);
+    await new UpdateSkill(deps).execute(1, { logoMediaId: null });
+    expect(deps.skillRepository.update).toHaveBeenCalledWith(
+      1,
+      expect.objectContaining({ logoMediaId: null, isPublished: true })
+    );
   });
 
   it('melempar NotFoundError bila skill tidak ada', async () => {
@@ -156,22 +161,16 @@ describe('DeleteSkill use-case', () => {
 });
 
 describe('ReorderSkills use-case', () => {
-  it('menyimpan urutan di dalam kategori', async () => {
+  it('menyimpan urutan global lintas label internal', async () => {
     const deps = createDeps();
-    await new ReorderSkills(deps).execute(1, [2, 1]);
-    expect(deps.skillRepository.findAll).toHaveBeenCalledWith({ categoryId: 1 });
-    expect(deps.skillRepository.reorder).toHaveBeenCalledWith(1, [2, 1]);
+    await new ReorderSkills(deps).execute([2, 1]);
+    expect(deps.skillRepository.findAll).toHaveBeenCalledWith();
+    expect(deps.skillRepository.reorder).toHaveBeenCalledWith([2, 1]);
   });
 
   it('menolak ids yang tidak lengkap', async () => {
     const deps = createDeps();
-    await expect(new ReorderSkills(deps).execute(1, [2])).rejects.toThrow(ValidationError);
-  });
-
-  it('melempar NotFoundError bila kategori tidak ada', async () => {
-    const deps = createDeps();
-    deps.skillCategoryRepository.findById.mockResolvedValue(null);
-    await expect(new ReorderSkills(deps).execute(9, [1])).rejects.toThrow(NotFoundError);
+    await expect(new ReorderSkills(deps).execute([2])).rejects.toThrow(ValidationError);
     expect(deps.skillRepository.reorder).not.toHaveBeenCalled();
   });
 });

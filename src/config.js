@@ -49,6 +49,9 @@ const schema = Joi.object({
   REFRESH_TOKEN_TTL_SECONDS: Joi.number().integer().positive().default(604800),
   // Atribut Secure pada cookie: wajib true di production (HTTPS); false agar bisa dicoba di http://localhost.
   COOKIE_SECURE: Joi.boolean().default(Joi.ref('$isProduction')),
+
+  // Salt opsional untuk daily visitor hash analitik; default memakai JWT_SECRET agar tidak butuh env baru.
+  ANALYTICS_SALT: Joi.string().allow('').default(''),
 }).unknown(true);
 
 const { value: env, error } = schema.validate(process.env, {
@@ -92,5 +95,8 @@ module.exports = {
   auth: {
     refreshTokenTtlSeconds: env.REFRESH_TOKEN_TTL_SECONDS,
     cookieSecure: env.COOKIE_SECURE,
+  },
+  analytics: {
+    hashSalt: env.ANALYTICS_SALT || env.JWT_SECRET,
   },
 };

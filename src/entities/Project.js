@@ -1,11 +1,21 @@
 const Entity = require('./Entity');
 
+const TEAMS = ['solo', 'team'];
+
 class Project extends Entity {
   constructor({
     title,
     description,
-    imageMediaId = null,
+    imageMediaId,
+    imageMediaIds,
+    image = null,
+    images = [],
+    role = null,
+    team = null,
+    techStack = [],
     linkUrl = null,
+    repoUrl = null,
+    repo = null,
     showButton = Boolean(linkUrl),
     isPublished = true,
     sortOrder = 0,
@@ -14,8 +24,21 @@ class Project extends Entity {
     super(attrs);
     this.title = title;
     this.description = description;
-    this.imageMediaId = imageMediaId;
+    if (imageMediaIds !== undefined) {
+      this.imageMediaIds = imageMediaIds;
+      this.imageMediaId = imageMediaId !== undefined ? imageMediaId : (imageMediaIds[0] ?? null);
+    } else {
+      this.imageMediaId = imageMediaId ?? null;
+      this.imageMediaIds = this.imageMediaId ? [this.imageMediaId] : [];
+    }
+    this.image = image;
+    this.images = images;
+    this.role = role;
+    this.team = team;
+    this.techStack = techStack;
     this.linkUrl = linkUrl;
+    this.repoUrl = repoUrl;
+    this.repo = repo;
     this.showButton = showButton;
     this.isPublished = isPublished;
     this.sortOrder = sortOrder;
@@ -37,5 +60,7 @@ class Project extends Entity {
     return errors;
   }
 }
+
+Project.TEAMS = TEAMS;
 
 module.exports = Project;

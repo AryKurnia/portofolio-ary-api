@@ -1,7 +1,7 @@
 const ValidationError = require('../../exceptions/ValidationError');
 const ConflictError = require('../../exceptions/ConflictError');
 
-// Aturan entity + kategori ada + logo hasil upload kind=skill_logo + nama unik per kategori.
+// Aturan entity + kategori ada (jika diisi) + logo hasil upload kind=skill_logo + nama unik global.
 const validateSkill = async (
   skill,
   { skillCategoryRepository, mediaRepository, skillRepository },
@@ -9,7 +9,7 @@ const validateSkill = async (
 ) => {
   const errors = skill.validate();
 
-  if (!(await skillCategoryRepository.findById(skill.categoryId))) {
+  if (skill.categoryId != null && !(await skillCategoryRepository.findById(skill.categoryId))) {
     errors.push({ field: 'category_id', message: 'Skill category was not found.' });
   }
   if (skill.logoMediaId) {
@@ -24,10 +24,10 @@ const validateSkill = async (
     throw new ValidationError('Some fields are invalid.', errors);
   }
 
-  const duplicate = await skillRepository.findByCategoryAndName(skill.categoryId, skill.name);
+  const duplicate = await skillRepository.findByName(skill.name);
   if (duplicate && duplicate.id !== excludeId) {
-    throw new ConflictError('A skill with this name already exists in this category.', [
-      { field: 'name', message: 'Name is already used in this category.' },
+    throw new ConflictError('A skill with this name already exists.', [
+      { field: 'name', message: 'Name is already used.' },
     ]);
   }
 };

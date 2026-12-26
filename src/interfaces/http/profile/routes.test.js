@@ -11,6 +11,8 @@ describe('HTTP routes /api/v1/admin/profile', () => {
   const profile = {
     greeting: "Hi, I'm Ary",
     tagline: 'a developer',
+    roleBadge: 'Web & Back-End',
+    location: 'Makassar, ID',
     about: 'Tentang saya',
     projectIntro: null,
     email: 'admin@example.com',
@@ -34,7 +36,12 @@ describe('HTTP routes /api/v1/admin/profile', () => {
     });
     expect(response.statusCode).toBe(200);
     expect(response.result.data).toEqual(
-      expect.objectContaining({ project_intro: null, email: profile.email })
+      expect.objectContaining({
+        role_badge: profile.roleBadge,
+        location: profile.location,
+        project_intro: null,
+        email: profile.email,
+      })
     );
     expect(response.headers['cache-control']).toBe('no-store');
   });
@@ -56,10 +63,57 @@ describe('HTTP routes /api/v1/admin/profile', () => {
     expect(container.updateProfile.execute).toHaveBeenCalledWith({
       greeting: undefined,
       tagline: undefined,
+      roleBadge: undefined,
+      location: undefined,
       about: undefined,
       projectIntro: 'Intro baru',
       email: undefined,
     });
+  });
+
+  it('PATCH meneruskan role_badge dan location ke camelCase', async () => {
+    container.updateProfile.execute.mockResolvedValue(profile);
+    const response = await server.inject({
+      method: 'PATCH',
+      url: '/api/v1/admin/profile',
+      headers: authHeader(),
+      payload: { role_badge: 'Back-End', location: 'Makassar, ID' },
+    });
+    expect(response.statusCode).toBe(200);
+    expect(container.updateProfile.execute).toHaveBeenCalledWith(
+      expect.objectContaining({ roleBadge: 'Back-End', location: 'Makassar, ID' })
+    );
+  });
+
+  it('PATCH menolak HTML dan teks terlalu panjang pada role_badge dan location', async () => {
+    const response = await server.inject({
+      method: 'PATCH',
+      url: '/api/v1/admin/profile',
+      headers: authHeader(),
+      payload: { role_badge: 'x'.repeat(41), location: '<b>Makassar</b>' },
+    });
+    expect(response.statusCode).toBe(400);
+    expect(response.result.error.details).toEqual(
+      expect.arrayContaining([
+        { field: 'role_badge', message: expect.stringContaining('40') },
+        { field: 'location', message: 'location must not contain HTML' },
+      ])
+    );
+    expect(container.updateProfile.execute).not.toHaveBeenCalled();
+  });
+
+  it('PATCH menolak location lebih dari 60 karakter', async () => {
+    const response = await server.inject({
+      method: 'PATCH',
+      url: '/api/v1/admin/profile',
+      headers: authHeader(),
+      payload: { location: 'x'.repeat(61) },
+    });
+    expect(response.statusCode).toBe(400);
+    expect(response.result.error.details).toEqual([
+      { field: 'location', message: expect.stringContaining('60') },
+    ]);
+    expect(container.updateProfile.execute).not.toHaveBeenCalled();
   });
 
   it('PATCH menolak payload kosong', async () => {

@@ -2,10 +2,13 @@
 const { periodLabel, TYPE_LABELS } = require('../timeline/presenter');
 const { toImageResponse } = require('../shared/media');
 const { displayLabel } = require('../social-links/presenter');
+const { toRepoResponse } = require('../projects/presenter');
 
 const toPublicProfile = (profile) => ({
   greeting: profile.greeting,
   tagline: profile.tagline,
+  role_badge: profile.roleBadge || null,
+  location: profile.location || null,
   about: profile.about,
   project_intro: profile.projectIntro || null,
   email: profile.email,
@@ -17,7 +20,13 @@ const toPublicProject = (project) => ({
   title: project.title,
   description: project.description,
   image: toImageResponse(project.image),
+  images: (project.images ?? []).map(toImageResponse),
+  role: project.role ?? null,
+  team: project.team ?? null,
+  tech_stack: project.techStack ?? [],
   link_url: project.linkUrl,
+  repo_url: project.repoUrl ?? null,
+  repo: toRepoResponse(project.repo),
   show_button: project.showButton,
 });
 
@@ -73,19 +82,15 @@ const toPublicCertificate = (certificate) => ({
   file: toPublicCertificateFile(certificate.file),
 });
 
-const toPublicSkillGroups = (groups) =>
-  groups.map(({ category, items }) => ({
-    category: { id: category.id, name: category.name },
-    items: items.map((skill) => ({
-      id: skill.id,
-      name: skill.name,
-      logo: toImageResponse(skill.logo),
-    })),
-  }));
+const toPublicSkill = (skill) => ({
+  id: skill.id,
+  name: skill.name,
+  logo: toImageResponse(skill.logo),
+});
 
 const toPublicPortfolio = ({ profile, skills, projects, timeline, socialLinks, certificates }) => ({
   profile: toPublicProfile(profile),
-  skills: toPublicSkillGroups(skills),
+  skills: skills.map(toPublicSkill),
   projects: {
     items: projects.items.map(toPublicProject),
     total: projects.total,
@@ -102,6 +107,6 @@ module.exports = {
   toPublicTimeline,
   toPublicSocialLink,
   toPublicCertificate,
-  toPublicSkillGroups,
+  toPublicSkill,
   toPublicPortfolio,
 };

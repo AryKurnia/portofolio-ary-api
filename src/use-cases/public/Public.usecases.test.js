@@ -15,10 +15,15 @@ describe('ListPublishedProjects use-case', () => {
     expect(repo.findAll).toHaveBeenCalledWith({ page: 1, limit: 12, publishedOnly: true });
   });
 
-  it('meneruskan page dan limit custom', async () => {
+  it('meneruskan page, limit custom, dan filter type=open-source', async () => {
     const repo = { findAll: jest.fn().mockResolvedValue({ data: [], meta: {} }) };
-    await new ListPublishedProjects(repo).execute({ page: 2, limit: 6 });
-    expect(repo.findAll).toHaveBeenCalledWith({ page: 2, limit: 6, publishedOnly: true });
+    await new ListPublishedProjects(repo).execute({ page: 2, limit: 6, type: 'open-source' });
+    expect(repo.findAll).toHaveBeenCalledWith({
+      page: 2,
+      limit: 6,
+      publishedOnly: true,
+      openSourceOnly: true,
+    });
   });
 
   it('meneruskan error kalau findAll gagal', async () => {
@@ -114,31 +119,30 @@ describe('ListPublicSocialLinks use-case', () => {
 });
 
 describe('ListPublishedSkills use-case', () => {
-  it('mengelompokkan skill terbit per kategori (urutan kategori) dan membuang kategori kosong', async () => {
+  it('mengembalikan daftar datar skill terbit (termasuk tanpa kategori dan tanpa logo)', async () => {
+    const skills = [
+      { id: 11, categoryId: 1, name: 'HTML5', logo: { id: 1 } },
+      { id: 12, categoryId: null, name: 'Komunikasi', logo: null },
+    ];
     const deps = {
-      skillCategoryRepository: {
-        findAll: jest.fn().mockResolvedValue([
-          { id: 1, name: 'Frontend' },
-          { id: 2, name: 'Backend' },
-          { id: 3, name: 'Tools' },
-        ]),
-      },
       skillRepository: {
-        findAll: jest.fn().mockResolvedValue([
-          { id: 10, categoryId: 2, name: 'Node.js' },
-          { id: 11, categoryId: 1, name: 'HTML5' },
-          { id: 12, categoryId: 2, name: 'hapi' },
-        ]),
+        findAll: jest.fn().mockResolvedValue(skills),
       },
     };
 
     const result = await new ListPublishedSkills(deps).execute();
 
     expect(deps.skillRepository.findAll).toHaveBeenCalledWith({ publishedOnly: true });
-    expect(result.map((group) => [group.category.name, group.items.map((s) => s.name)])).toEqual([
-      ['Frontend', ['HTML5']],
-      ['Backend', ['Node.js', 'hapi']],
-    ]);
+    expect(result).toEqual(skills);
+  });
+
+  it('meneruskan error kalau findAll gagal', async () => {
+    const deps = {
+      skillRepository: {
+        findAll: jest.fn().mockRejectedValue(new Error('DB error')),
+      },
+    };
+    await expect(new ListPublishedSkills(deps).execute()).rejects.toThrow('DB error');
   });
 });
 
@@ -146,7 +150,7 @@ describe('GetPortfolio use-case', () => {
   const createDeps = ({ total = 6, items = 6 } = {}) => ({
     getProfile: { execute: jest.fn().mockResolvedValue({ greeting: 'Hi' }) },
     listPublishedSkills: {
-      execute: jest.fn().mockResolvedValue([{ category: { id: 1 }, items: [] }]),
+      execute: jest.fn().mockResolvedValue([{ id: 1, name: 'Node.js', logo: null }]),
     },
     listPublishedProjects: {
       execute: jest.fn().mockResolvedValue({
@@ -165,7 +169,7 @@ describe('GetPortfolio use-case', () => {
     expect(deps.listPublishedProjects.execute).toHaveBeenCalledWith({ page: 1, limit: 6 });
     expect(result).toEqual({
       profile: { greeting: 'Hi' },
-      skills: [{ category: { id: 1 }, items: [] }],
+      skills: [{ id: 1, name: 'Node.js', logo: null }],
       projects: { items: expect.any(Array), total: 6, hasMore: false },
       timeline: { education: [], work_organization: [] },
       socialLinks: [{ platform: 'github' }],

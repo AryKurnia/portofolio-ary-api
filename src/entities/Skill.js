@@ -2,7 +2,7 @@ const Entity = require('./Entity');
 
 class Skill extends Entity {
   constructor({
-    categoryId,
+    categoryId = null,
     name,
     logoMediaId = null,
     isPublished = true,
@@ -19,11 +19,8 @@ class Skill extends Entity {
     this.logo = logo; // Media (hanya untuk dibaca; disimpan lewat logoMediaId)
   }
 
-  // Skill Tile di portofolio selalu menampilkan logo → skill terbit wajib punya logo.
+  // Skill Chip di portofolio mendukung skill tanpa logo dan tanpa label kategori internal.
   validate() {
-    if (this.isPublished && !this.logoMediaId) {
-      return [{ field: 'logo_id', message: 'A published skill requires a logo.' }];
-    }
     return [];
   }
 }

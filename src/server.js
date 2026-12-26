@@ -110,6 +110,7 @@ const createServer = async () => {
       require('./interfaces/http/certificates/index'),
       require('./interfaces/http/public/index'),
       require('./interfaces/http/uploads/index'),
+      require('./interfaces/http/analytics/index'),
     ],
     { routes: { prefix: API_PREFIX } }
   );

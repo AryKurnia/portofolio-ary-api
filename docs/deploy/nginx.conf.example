@@ -52,6 +52,9 @@ server {
     proxy_set_header X-Real-IP $remote_addr;
     proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
     proxy_set_header X-Forwarded-Proto $scheme;
+    # Header Cloudflare untuk GeoIP negara & IP pengunjung (analitik cookieless; IP tidak disimpan).
+    proxy_set_header CF-IPCountry $http_cf_ipcountry;
+    proxy_set_header CF-Connecting-IP $http_cf_connecting_ip;
 
     # Rate limit login: 5 percobaan / 15 menit / IP.
     location = /api/v1/admin/auth/login {

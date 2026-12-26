@@ -38,7 +38,7 @@ module.exports = {
   },
 
   async reorder(request, h) {
-    await container.reorderSkills.execute(request.payload.category_id, request.payload.ids);
+    await container.reorderSkills.execute(request.payload.ids);
     return h.response().code(204);
   },
 };

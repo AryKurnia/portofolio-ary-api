@@ -1,3 +1,4 @@
+const { Op } = require('sequelize');
 const SkillRepository = require('../SkillRepository');
 const Skill = require('../../entities/Skill');
 const Media = require('../../entities/Media');
@@ -5,9 +6,7 @@ const SkillModel = require('../../infrastructure/db/models/Skill');
 const reorderBySortOrder = require('./reorderBySortOrder');
 
 const toSkill = (row) => {
-  // category hanya dipakai untuk pengurutan (attributes: []), tidak ikut ke entity.
   const { logo, ...data } = row.toJSON();
-  delete data.category;
   return new Skill({ ...data, logo: logo ? new Media(logo) : null });
 };
 
@@ -23,19 +22,17 @@ class MariaDBSkillRepository extends SkillRepository {
   constructor(skillModel = SkillModel) {
     super();
     this._model = skillModel;
-    this._include = [{ association: 'logo' }, { association: 'category', attributes: [] }];
+    this._include = [{ association: 'logo' }];
   }
 
   async findAll({ categoryId, publishedOnly = false } = {}) {
     const rows = await this._model.findAll({
       include: this._include,
       where: {
-        ...(categoryId ? { categoryId } : {}),
+        ...(categoryId !== undefined ? { categoryId } : {}),
         ...(publishedOnly ? { isPublished: true } : {}),
       },
       order: [
-        [{ model: this._model.associations.category.target, as: 'category' }, 'sortOrder', 'ASC'],
-        ['categoryId', 'ASC'],
         ['sortOrder', 'ASC'],
         ['id', 'ASC'],
       ],
@@ -48,8 +45,8 @@ class MariaDBSkillRepository extends SkillRepository {
     return row ? toSkill(row) : null;
   }
 
-  async findByCategoryAndName(categoryId, name) {
-    const row = await this._model.findOne({ include: this._include, where: { categoryId, name } });
+  async findByName(name) {
+    const row = await this._model.findOne({ include: this._include, where: { name } });
     return row ? toSkill(row) : null;
   }
 
@@ -59,6 +56,7 @@ class MariaDBSkillRepository extends SkillRepository {
         'categoryId',
         [this._model.sequelize.fn('COUNT', this._model.sequelize.col('id')), 'count'],
       ],
+      where: { categoryId: { [Op.ne]: null } },
       group: ['categoryId'],
       raw: true,
     });
@@ -79,8 +77,8 @@ class MariaDBSkillRepository extends SkillRepository {
     await this._model.destroy({ where: { id } });
   }
 
-  async reorder(categoryId, orderedIds) {
-    await reorderBySortOrder(this._model, orderedIds, { categoryId });
+  async reorder(orderedIds) {
+    await reorderBySortOrder(this._model, orderedIds);
   }
 }
 

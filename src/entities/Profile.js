@@ -5,6 +5,8 @@ class Profile extends Entity {
   constructor({
     greeting,
     tagline,
+    roleBadge = null,
+    location = null,
     about,
     projectIntro = null,
     email,
@@ -14,6 +16,8 @@ class Profile extends Entity {
     super(attrs);
     this.greeting = greeting;
     this.tagline = tagline;
+    this.roleBadge = roleBadge;
+    this.location = location;
     this.about = about;
     this.projectIntro = projectIntro;
     this.email = email;

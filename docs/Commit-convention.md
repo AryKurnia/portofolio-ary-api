@@ -3,6 +3,9 @@
 Repo ini menggunakan standar **Conventional Commits** agar `release-please` dapat menentukan
 kenaikan versi (SemVer) dan menyusun `CHANGELOG.md` secara otomatis.
 
+Untuk panduan lengkap alur branch `dev` ↔ `main`, Release PR, dan publikasi image Docker ke GHCR,
+lihat [`RELEASE.md`](RELEASE.md).
+
 Format dasar:
 
 ```

@@ -29,4 +29,18 @@ describe('MariaDBProfileRepository (MariaDB tes)', () => {
     expect(updated.projectIntro).toBeNull();
     expect(updated.greeting).toBe(original.greeting);
   });
+
+  it('update menyimpan dan mengosongkan role_badge serta location', async () => {
+    const updated = await repository.update(
+      new Profile({ ...original, roleBadge: 'Web & Back-End', location: 'Makassar, ID' })
+    );
+    expect(updated.roleBadge).toBe('Web & Back-End');
+    expect(updated.location).toBe('Makassar, ID');
+
+    const cleared = await repository.update(
+      new Profile({ ...updated, roleBadge: null, location: null })
+    );
+    expect(cleared.roleBadge).toBeNull();
+    expect(cleared.location).toBeNull();
+  });
 });

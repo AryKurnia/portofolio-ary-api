@@ -11,6 +11,8 @@ module.exports = {
     const {
       greeting,
       tagline,
+      role_badge: roleBadge,
+      location,
       about,
       project_intro: projectIntro,
       email,
@@ -19,6 +21,8 @@ module.exports = {
     const profile = await container.updateProfile.execute({
       greeting,
       tagline,
+      roleBadge,
+      location,
       about,
       projectIntro,
       email,

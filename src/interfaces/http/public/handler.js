@@ -24,8 +24,8 @@ module.exports = {
   },
 
   async skills(request, h) {
-    const groups = await container.listPublishedSkills.execute();
-    return cachedResponse(h, { data: presenter.toPublicSkillGroups(groups) });
+    const skills = await container.listPublishedSkills.execute();
+    return cachedResponse(h, { data: skills.map(presenter.toPublicSkill) });
   },
 
   async timeline(request, h) {

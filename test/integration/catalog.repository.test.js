@@ -59,18 +59,79 @@ describe('Repository skill categories & projects (MariaDB tes)', () => {
         title: `${PREFIX}Terbit`,
         description: 'x',
         imageMediaId: mediaId,
+        role: 'Backend',
+        team: 'solo',
+        techStack: ['Node.js', 'MariaDB'],
         linkUrl: 'https://x.dev',
+        repoUrl: 'https://github.com/AryKurnia/terbit',
+        repo: {
+          language: 'JavaScript',
+          stars: 5,
+          license: 'MIT',
+          archived: false,
+          syncedAt: '2026-12-26T00:00:00.000Z',
+        },
       })
     );
     expect(created).toEqual(
       expect.objectContaining({
         imageMediaId: mediaId,
+        imageMediaIds: [mediaId],
+        role: 'Backend',
+        team: 'solo',
+        techStack: ['Node.js', 'MariaDB'],
+        repoUrl: 'https://github.com/AryKurnia/terbit',
+        repo: expect.objectContaining({ language: 'JavaScript', stars: 5, license: 'MIT' }),
         showButton: true,
         isPublished: true,
         sortOrder: 0,
       })
     );
+    expect(created.images.map((m) => m.id)).toEqual([mediaId]);
     expect((await media.findById(mediaId)).objectKey).toBe('it/gambar.webp');
+  });
+
+  it('project: galeri multi-gambar berurutan, filter open-source, dan lindungi media galeri', async () => {
+    await query(
+      "INSERT INTO media (kind, object_key, mime, size_bytes) VALUES ('project_image', 'it/gal-1.webp', 'image/webp', 1), ('project_image', 'it/gal-2.webp', 'image/webp', 1)"
+    );
+    const [{ id: g1 }] = await query("SELECT id FROM media WHERE object_key = 'it/gal-1.webp'");
+    const [{ id: g2 }] = await query("SELECT id FROM media WHERE object_key = 'it/gal-2.webp'");
+
+    const created = await projects.create(
+      new Project({
+        title: `${PREFIX}Galeri`,
+        description: 'x',
+        imageMediaIds: [g1, g2],
+        repoUrl: 'https://github.com/AryKurnia/galeri',
+      })
+    );
+    expect(created.images.map((m) => m.id)).toEqual([g1, g2]);
+    expect(await media.isReferenced(g2)).toBe(true);
+
+    const updated = await projects.update(
+      created.id,
+      new Project({ ...created, imageMediaId: g2, imageMediaIds: [g2, g1] })
+    );
+    expect(updated.imageMediaId).toBe(g2);
+    expect(updated.images.map((m) => m.id)).toEqual([g2, g1]);
+
+    const oss = await projects.findAll({ openSourceOnly: true, limit: 50 });
+    expect(oss.data.map((p) => p.id)).toContain(created.id);
+    expect(oss.data.every((p) => p.repoUrl !== null)).toBe(true);
+
+    const withRepo = await projects.findAllWithRepo();
+    expect(withRepo.map((p) => p.id)).toContain(created.id);
+
+    const newRepo = {
+      language: 'TypeScript',
+      stars: 42,
+      license: 'ISC',
+      archived: false,
+      syncedAt: '2026-12-26T05:00:00.000Z',
+    };
+    await projects.updateRepoInfo(created.id, newRepo);
+    expect((await projects.findById(created.id)).repo).toEqual(newRepo);
   });
 
   it('project: findAll mengurutkan sort_order ASC lalu terbaru dulu, dengan paginasi', async () => {

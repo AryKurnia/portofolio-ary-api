@@ -3,8 +3,13 @@ class ListPublishedProjects {
     this._projectRepository = projectRepository;
   }
 
-  async execute({ page = 1, limit = 12 } = {}) {
-    return this._projectRepository.findAll({ page, limit, publishedOnly: true });
+  async execute({ page = 1, limit = 12, type = 'all' } = {}) {
+    return this._projectRepository.findAll({
+      page,
+      limit,
+      publishedOnly: true,
+      ...(type === 'open-source' ? { openSourceOnly: true } : {}),
+    });
   }
 }
 
