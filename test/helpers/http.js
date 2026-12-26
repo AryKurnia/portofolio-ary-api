@@ -29,6 +29,7 @@ const USE_CASES = [
   'updateProject',
   'deleteProject',
   'reorderProjects',
+  'syncProjectRepos',
   'listPublishedProjects',
   'getPublishedProject',
   'getTimeline',

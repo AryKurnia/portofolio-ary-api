@@ -1,14 +1,19 @@
 const ValidationError = require('../../exceptions/ValidationError');
 
-// Aturan entity + gambar yang dirujuk harus benar-benar ada di tabel media.
-const validateProject = async (project, mediaRepository) => {
+// Aturan entity + semua gambar galeri harus ada di tabel media dan berjenis project_image.
+const validateProject = async (project, mediaRepository, { imageField = 'image_id' } = {}) => {
   const errors = project.validate();
-  if (project.imageMediaId) {
-    const media = await mediaRepository.findById(project.imageMediaId);
+  const uniqueIds = [...new Set(project.imageMediaIds)];
+
+  for (const mediaId of uniqueIds) {
+    const media = await mediaRepository.findById(mediaId);
     if (!media) {
-      errors.push({ field: 'image_id', message: 'Image was not found. Upload it first.' });
-    } else if (media.kind !== 'project_image') {
-      errors.push({ field: 'image_id', message: 'Image must be uploaded as a project image.' });
+      errors.push({ field: imageField, message: 'Image was not found. Upload it first.' });
+      break;
+    }
+    if (media.kind !== 'project_image') {
+      errors.push({ field: imageField, message: 'Image must be uploaded as a project image.' });
+      break;
     }
   }
   if (errors.length) {

@@ -6,6 +6,7 @@ const MediaModel = require('../../infrastructure/db/models/Media');
 // Semua kolom yang merujuk media. Tambahkan di sini bila ada rujukan baru (mis. logo skill).
 const MEDIA_REFERENCES = [
   { table: 'projects', column: 'image_media_id' },
+  { table: 'project_images', column: 'media_id' },
   { table: 'profile', column: 'photo_media_id' },
   { table: 'skills', column: 'logo_media_id' },
   { table: 'certificates', column: 'file_media_id' },

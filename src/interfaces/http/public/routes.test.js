@@ -139,9 +139,29 @@ describe('HTTP routes publik /api/v1', () => {
       title: 'FitAI',
       description: 'x',
       image: null,
+      images: [],
+      role: null,
+      team: null,
+      tech_stack: [],
       link_url: 'https://fit.ai',
+      repo_url: null,
+      repo: null,
       show_button: true,
     });
+  });
+
+  it('GET /projects meneruskan filter type=open-source dan menolak nilai tidak valid', async () => {
+    container.listPublishedProjects.execute.mockResolvedValue({
+      data: [project],
+      meta: { page: 1, limit: 12, total: 1 },
+    });
+    await get('/projects?type=open-source');
+    expect(container.listPublishedProjects.execute).toHaveBeenCalledWith({
+      page: 1,
+      limit: 12,
+      type: 'open-source',
+    });
+    expect((await get('/projects?type=other')).statusCode).toBe(400);
   });
 
   it('gambar project berisi URL utama + URL tiap varian, dibangun dari object key', async () => {

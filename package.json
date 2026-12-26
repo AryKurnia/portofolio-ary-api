@@ -31,6 +31,7 @@
     "format:check": "prettier --check .",
     "test:integration": "ENV_FILE=.env.dev NODE_ENV=test NODE_OPTIONS=--experimental-vm-modules jest --config jest.integration.config.js",
     "media:cleanup": "node ./scripts/cleanup-orphan-media.js",
+    "projects:sync-repos": "node ./scripts/sync-project-repos.js",
     "db:migrate": "sequelize-cli db:migrate",
     "db:migrate:dev": "ENV_FILE=.env.dev sequelize-cli db:migrate",
     "db:seed:dev": "ENV_FILE=.env.dev sequelize-cli db:seed:all"

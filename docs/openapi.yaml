@@ -130,6 +130,13 @@ paths:
         - name: limit
           in: query
           schema: { type: integer, minimum: 1, maximum: 50, default: 12 }
+        - name: type
+          in: query
+          description: Filter jenis project (`open-source` hanya project dengan `repo_url`).
+          schema:
+            type: string
+            enum: [all, open-source]
+            default: all
       responses:
         '200':
           description: Daftar project terbit
@@ -1086,6 +1093,13 @@ paths:
         - name: limit
           in: query
           schema: { type: integer, minimum: 1, maximum: 50, default: 12 }
+        - name: type
+          in: query
+          description: Filter jenis project (`open-source` hanya project dengan `repo_url`).
+          schema:
+            type: string
+            enum: [all, open-source]
+            default: all
       responses:
         '200':
           description: Daftar project
@@ -1733,18 +1747,54 @@ components:
       properties:
         name: { type: string, minLength: 1, maxLength: 40 }
 
+    ProjectTeam:
+      type: string
+      enum: [solo, team]
+
+    ProjectRepoInfo:
+      type: object
+      required: [language, stars, license, archived, synced_at]
+      additionalProperties: false
+      properties:
+        language: { type: [string, 'null'], example: TypeScript }
+        stars: { type: integer, minimum: 0, example: 12 }
+        license: { type: [string, 'null'], example: MIT }
+        archived: { type: boolean }
+        synced_at: { type: string, format: date-time }
+
     Project:
       type: object
-      required: [id, title, description, image_id, image, link_url, show_button, is_published, sort_order,
+      required: [id, title, description, image_id, image, images, role, team, tech_stack,
+                 link_url, repo_url, repo, show_button, is_published, sort_order,
                  created_at, updated_at]
       additionalProperties: false
       properties:
         id: { type: integer }
         title: { type: string, maxLength: 60, example: FitAI Coach }
         description: { type: string, maxLength: 300 }
-        image_id: { type: [integer, 'null'] }
+        image_id: { type: [integer, 'null'], description: Thumbnail utama (gambar pertama galeri) }
         image: { $ref: '#/components/schemas/NullableImage' }
+        images:
+          type: array
+          description: Galeri gambar terurut; gambar pertama dipakai sebagai cover kartu.
+          items: { $ref: '#/components/schemas/Image' }
+        role: { type: [string, 'null'], maxLength: 60, example: Full-stack }
+        team:
+          oneOf:
+            - $ref: '#/components/schemas/ProjectTeam'
+            - type: 'null'
+        tech_stack:
+          type: array
+          description: Daftar teknologi bebas (bisa dari skill maupun input kustom).
+          maxItems: 20
+          items: { type: string, minLength: 1, maxLength: 40 }
+          example: [Next.js, TypeScript, MariaDB]
         link_url: { type: [string, 'null'], format: uri }
+        repo_url: { type: [string, 'null'], format: uri, maxLength: 2048 }
+        repo:
+          oneOf:
+            - $ref: '#/components/schemas/ProjectRepoInfo'
+            - type: 'null'
         show_button: { type: boolean }
         is_published: { type: boolean }
         sort_order: { type: integer }
@@ -1759,12 +1809,34 @@ components:
         image_id:
           type: [integer, 'null']
           minimum: 1
-          description: id hasil upload kind=project_image
+          description: id hasil upload kind=project_image (cover)
+        image_ids:
+          type: array
+          maxItems: 10
+          uniqueItems: true
+          description: Urutan id hasil upload kind=project_image untuk galeri; indeks 0 menjadi cover kartu.
+          items: { type: integer, minimum: 1 }
+        role: { type: [string, 'null'], maxLength: 60, example: Full-stack }
+        team:
+          oneOf:
+            - $ref: '#/components/schemas/ProjectTeam'
+            - type: 'null'
+        tech_stack:
+          type: array
+          maxItems: 20
+          uniqueItems: true
+          description: Daftar teknologi bebas (skill yang ada maupun teknologi kustom).
+          items: { type: string, minLength: 1, maxLength: 40 }
         link_url:
           type: [string, 'null']
           format: uri
           maxLength: 2048
           description: Hanya https
+        repo_url:
+          type: [string, 'null']
+          format: uri
+          maxLength: 2048
+          description: URL repositori GitHub publik (hanya https)
         show_button:
           type: boolean
           description: true mensyaratkan link_url
@@ -1800,14 +1872,30 @@ components:
 
     PublicProject:
       type: object
-      required: [id, title, description, image, link_url, show_button]
+      required: [id, title, description, image, images, role, team, tech_stack, link_url, repo_url, repo, show_button]
       additionalProperties: false
       properties:
         id: { type: integer }
         title: { type: string }
         description: { type: string }
         image: { $ref: '#/components/schemas/NullableImage' }
+        images:
+          type: array
+          items: { $ref: '#/components/schemas/Image' }
+        role: { type: [string, 'null'] }
+        team:
+          oneOf:
+            - $ref: '#/components/schemas/ProjectTeam'
+            - type: 'null'
+        tech_stack:
+          type: array
+          items: { type: string, minLength: 1, maxLength: 40 }
         link_url: { type: [string, 'null'], format: uri }
+        repo_url: { type: [string, 'null'], format: uri }
+        repo:
+          oneOf:
+            - $ref: '#/components/schemas/ProjectRepoInfo'
+            - type: 'null'
         show_button: { type: boolean }
 
     PublicPosition:

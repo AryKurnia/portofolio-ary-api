@@ -23,6 +23,9 @@ const JwtTokenManager = require('./security/JwtTokenManager');
 // Media
 const SharpImageProcessor = require('./media/SharpImageProcessor');
 
+// GitHub
+const FetchGitHubRepoClient = require('./github/FetchGitHubRepoClient');
+
 // File Storage
 const minioClient = require('./storage/minioClient');
 const MinioFileStorage = require('./storage/MinioFileStorage');
@@ -66,6 +69,7 @@ const CreateProject = require('../use-cases/project/CreateProject');
 const UpdateProject = require('../use-cases/project/UpdateProject');
 const DeleteProject = require('../use-cases/project/DeleteProject');
 const ReorderProjects = require('../use-cases/project/ReorderProjects');
+const SyncProjectRepos = require('../use-cases/project/SyncProjectRepos');
 
 // Public (halaman portofolio)
 const ListPublishedProjects = require('../use-cases/public/ListPublishedProjects');
@@ -116,6 +120,7 @@ const projectRepository = new MariaDBProjectRepository();
 const mediaRepository = new MariaDBMediaRepository();
 const certificateRepository = new MariaDBCertificateRepository();
 const imageProcessor = new SharpImageProcessor();
+const githubRepoClient = new FetchGitHubRepoClient();
 const passwordHasher = new BcryptPasswordHasher();
 const tokenManager = new JwtTokenManager({
   secret: config.jwt.secret,
@@ -185,10 +190,11 @@ module.exports = {
   // Projects
   listProjects: new ListProjects(projectRepository),
   getProject: new GetProject(projectRepository),
-  createProject: new CreateProject(projectRepository, mediaRepository),
-  updateProject: new UpdateProject(projectRepository, mediaRepository),
+  createProject: new CreateProject(projectRepository, mediaRepository, githubRepoClient, logger),
+  updateProject: new UpdateProject(projectRepository, mediaRepository, githubRepoClient, logger),
   deleteProject: new DeleteProject(projectRepository),
   reorderProjects: new ReorderProjects(projectRepository),
+  syncProjectRepos: new SyncProjectRepos({ projectRepository, githubRepoClient, logger }),
   // Skills
   listSkills: new ListSkills(skillDeps),
   getSkill: new GetSkill(skillDeps),

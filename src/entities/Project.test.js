@@ -8,10 +8,27 @@ describe('Project', () => {
     expect(new Project({ ...base }).showButton).toBe(false);
   });
 
-  it('default is_published true dan sort_order 0', () => {
+  it('default is_published true, sort_order 0, dan field detail baru', () => {
     const project = new Project(base);
     expect(project.isPublished).toBe(true);
     expect(project.sortOrder).toBe(0);
+    expect(project.imageMediaIds).toEqual([1]);
+    expect(project.images).toEqual([]);
+    expect(project.role).toBeNull();
+    expect(project.team).toBeNull();
+    expect(project.techStack).toEqual([]);
+    expect(project.repoUrl).toBeNull();
+    expect(project.repo).toBeNull();
+  });
+
+  it('menyelaraskan imageMediaId dari indeks 0 imageMediaIds', () => {
+    const project = new Project({ title: 'A', description: 'B', imageMediaIds: [5, 8] });
+    expect(project.imageMediaId).toBe(5);
+    expect(project.imageMediaIds).toEqual([5, 8]);
+
+    const empty = new Project({ title: 'A', description: 'B', imageMediaIds: [] });
+    expect(empty.imageMediaId).toBeNull();
+    expect(empty.imageMediaIds).toEqual([]);
   });
 
   it('valid bila terbit dengan gambar dan tombol punya link', () => {

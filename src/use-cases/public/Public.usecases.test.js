@@ -15,10 +15,15 @@ describe('ListPublishedProjects use-case', () => {
     expect(repo.findAll).toHaveBeenCalledWith({ page: 1, limit: 12, publishedOnly: true });
   });
 
-  it('meneruskan page dan limit custom', async () => {
+  it('meneruskan page, limit custom, dan filter type=open-source', async () => {
     const repo = { findAll: jest.fn().mockResolvedValue({ data: [], meta: {} }) };
-    await new ListPublishedProjects(repo).execute({ page: 2, limit: 6 });
-    expect(repo.findAll).toHaveBeenCalledWith({ page: 2, limit: 6, publishedOnly: true });
+    await new ListPublishedProjects(repo).execute({ page: 2, limit: 6, type: 'open-source' });
+    expect(repo.findAll).toHaveBeenCalledWith({
+      page: 2,
+      limit: 6,
+      publishedOnly: true,
+      openSourceOnly: true,
+    });
   });
 
   it('meneruskan error kalau findAll gagal', async () => {

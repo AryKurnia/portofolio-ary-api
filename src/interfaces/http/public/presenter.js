@@ -2,6 +2,7 @@
 const { periodLabel, TYPE_LABELS } = require('../timeline/presenter');
 const { toImageResponse } = require('../shared/media');
 const { displayLabel } = require('../social-links/presenter');
+const { toRepoResponse } = require('../projects/presenter');
 
 const toPublicProfile = (profile) => ({
   greeting: profile.greeting,
@@ -19,7 +20,13 @@ const toPublicProject = (project) => ({
   title: project.title,
   description: project.description,
   image: toImageResponse(project.image),
+  images: (project.images ?? []).map(toImageResponse),
+  role: project.role ?? null,
+  team: project.team ?? null,
+  tech_stack: project.techStack ?? [],
   link_url: project.linkUrl,
+  repo_url: project.repoUrl ?? null,
+  repo: toRepoResponse(project.repo),
   show_button: project.showButton,
 });
 
