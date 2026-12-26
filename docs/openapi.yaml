@@ -17,7 +17,7 @@ info:
     - Nama field: `snake_case`. Pesan error: bahasa Inggris.
     - Pesan validasi umum seragam: field wajib kosong → `This field is required.`,
       URL tidak valid/bukan https → `Enter a valid URL.`
-  version: 1.0.0 # x-release-please-version
+  version: 2.0.0 # x-release-please-version
   contact:
     name: Ary Kurnia
     email: aryk922@gmail.com
